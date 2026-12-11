@@ -99,6 +99,7 @@ public class GuiItemRecipe extends Screen {
 
 	@Override
 	protected void init() {
+		org.neu.unofficial.util.PackTheme.reset();
 		this.guiLeft = (width - this.xSize) / 2;
 		this.guiTop = (height - this.ySize) / 2;
 	}
@@ -143,7 +144,7 @@ public class GuiItemRecipe extends Screen {
 	}
 
 	private void drawBackground(Identifier texture) {
-		Utils.bindTexture(texture);
+		Utils.bindTexture(org.neu.unofficial.util.PackTheme.themed(texture));
 		Utils.drawTexturedRect(guiLeft, guiTop, xSize, ySize, 0, xSize / 256f, 0, ySize / 256f);
 	}
 

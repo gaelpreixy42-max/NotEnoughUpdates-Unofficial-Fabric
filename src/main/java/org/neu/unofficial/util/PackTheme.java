@@ -1,0 +1,95 @@
+/*
+ * Copyright (C) 2022-2026 NotEnoughUpdates contributors and NotEnoughUpdates-Unofficial-Fabric contributors
+ *
+ * This file is part of NotEnoughUpdates-Unofficial-Fabric, an unofficial and modified port of NotEnoughUpdates
+ * to Minecraft 26.x on Fabric. It is not affiliated with Moulberry or the NotEnoughUpdates team.
+ *
+ * NotEnoughUpdates-Unofficial-Fabric is free software: you can redistribute it
+ * and/or modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation, either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * NotEnoughUpdates-Unofficial-Fabric is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with NotEnoughUpdates-Unofficial-Fabric. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package org.neu.unofficial.util;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.Identifier;
+
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Adapte les textures de menus de NEU (dessinees avec la palette vanilla : gris clair, fentes grises...)
+ * a la palette du pack de ressources actif, en lisant les couleurs de minecraft:textures/gui/container/generic_54.png.
+ * Sans pack, les couleurs sont identiques : la texture d'origine est utilisee telle quelle.
+ */
+public final class PackTheme {
+	private PackTheme() {}
+
+	private static final Identifier PALETTE_SOURCE = Identifier.parse("minecraft:textures/gui/container/generic_54.png");
+	private static final Map<Identifier, Identifier> THEMED = new HashMap<>();
+	/** Couleurs vanilla (RGB) et point de generic_54.png dont le pack fournit l'equivalent. */
+	private static final int[] VANILLA = {0xC6C6C6, 0x8B8B8B, 0xFFFFFF, 0x373737, 0x555555, 0x000000};
+	private static final int[][] POINTS = {{100, 6}, {16, 26}, {3, 3}, {7, 17}, {173, 219}, {1, 1}};
+
+	/** A appeler a l'ouverture d'un menu : le pack a pu changer depuis. */
+	public static void reset() {
+		THEMED.clear();
+	}
+
+	public static Identifier themed(Identifier source) {
+		Identifier cached = THEMED.get(source);
+		if (cached != null) return cached;
+		Identifier result = source;
+		try {
+			result = build(source);
+		} catch (Throwable t) {
+			System.err.println("[NEU] Theme du menu non applique (" + source + ") : " + t);
+		}
+		THEMED.put(source, result);
+		return result;
+	}
+
+	private static Identifier build(Identifier source) throws Exception {
+		var rm = Minecraft.getInstance().getResourceManager();
+		int[] target = new int[VANILLA.length];
+		try (InputStream in = rm.getResourceOrThrow(PALETTE_SOURCE).open(); NativeImage pal = NativeImage.read(in)) {
+			int[] px = pal.getPixelsABGR();
+			boolean same = true;
+			for (int i = 0; i < target.length; i++) {
+				target[i] = px[POINTS[i][1] * pal.getWidth() + POINTS[i][0]];
+				if ((target[i] & 0xFFFFFF) != VANILLA[i] || (target[i] >>> 24) != 0xFF) same = false;
+			}
+			if (same) return source;
+		}
+		try (InputStream in = rm.getResourceOrThrow(source).open(); NativeImage img = NativeImage.read(in)) {
+			int[] px = img.getPixelsABGR();
+			NativeImage out = new NativeImage(img.getWidth(), img.getHeight(), false);
+			for (int y = 0; y < img.getHeight(); y++) {
+				for (int x = 0; x < img.getWidth(); x++) {
+					int c = px[y * img.getWidth() + x];
+					if ((c >>> 24) == 0xFF) {
+						for (int i = 0; i < VANILLA.length; i++) {
+							if ((c & 0xFFFFFF) == VANILLA[i]) { c = target[i]; break; }
+						}
+					}
+					out.setPixelABGR(x, y, c);
+				}
+			}
+			Identifier id = Identifier.fromNamespaceAndPath("notenoughupdates", "textures/themed/" + source.getNamespace() + "/" + source.getPath());
+			Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> id.toString(), out));
+			return id;
+		}
+	}
+}
