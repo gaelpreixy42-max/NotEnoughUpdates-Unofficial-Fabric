@@ -38,7 +38,7 @@ import java.io.File;
  */
 public class NotEnoughUpdates {
 	public static final String MODID = "notenoughupdates";
-	public static final String VERSION = "2.7.0";
+	public static final String VERSION = "2.7.1";
 	public static final Logger LOGGER = LogManager.getLogger("NotEnoughUpdates");
 	public static NotEnoughUpdates INSTANCE = new NotEnoughUpdates();
 
