@@ -269,7 +269,7 @@ public class GuiItemRecipe extends Screen {
 			if (currentTab == i) {
 				textureOffset = 30;
 			}
-			Utils.bindTexture(tabsTexture);
+			Utils.bindTexture(org.neu.unofficial.util.PackTheme.themed(tabsTexture));
 			Utils.drawTexturedRect(
 				tabPosX, tabPosY, TAB_TEXTURE_SIZE_X, TAB_SIZE_Y,
 				0, TAB_TEXTURE_SIZE_X / (float) size[0],

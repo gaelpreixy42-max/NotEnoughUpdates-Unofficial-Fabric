@@ -184,6 +184,7 @@ public class GuiInvButtonEditor extends Screen {
 
 	public GuiInvButtonEditor() {
 		super(net.minecraft.network.chat.Component.literal("NEU Button Editor"));
+		org.neu.unofficial.util.PackTheme.reset();
 		reloadExtraIcons();
 		reloadPresets();
 	}
@@ -307,12 +308,13 @@ public class GuiInvButtonEditor extends Screen {
 
 	/** L'ancienne texture inventory.png a disparu en 26.x : on redessine le fond de l'inventaire a la main. */
 	private void drawInventoryBackground(int x, int y) {
-		final int light = 0xFFFFFFFF, dark = 0xFF555555, panel = 0xFFC6C6C6, well = 0xFF8B8B8B;
-		Gui.drawRect(x, y, x + xSize, y + ySize, 0xFF000000);
+		int[] pal = org.neu.unofficial.util.PackTheme.palette();
+		final int panel = pal[0], well = pal[1], light = pal[2], slotDark = pal[3], dark = pal[4], black = pal[5];
+		Gui.drawRect(x, y, x + xSize, y + ySize, black);
 		Gui.drawRect(x + 1, y + 1, x + xSize - 1, y + ySize - 1, light);
 		Gui.drawRect(x + 3, y + 3, x + xSize, y + ySize, dark);
 		Gui.drawRect(x + 3, y + 3, x + xSize - 3, y + ySize - 3, panel);
-		Gui.drawRect(x + 26, y + 8, x + 76, y + 78, 0xFF373737);
+		Gui.drawRect(x + 26, y + 8, x + 76, y + 78, slotDark);
 		Gui.drawRect(x + 27, y + 9, x + 76, y + 78, well);
 		for (int i = 0; i < 4; i++) slot(x + 8, y + 8 + 18 * i);
 		slot(x + 77, y + 62);
@@ -323,9 +325,10 @@ public class GuiInvButtonEditor extends Screen {
 	}
 
 	private static void slot(int x, int y) {
-		Gui.drawRect(x, y, x + 18, y + 18, 0xFF373737);
-		Gui.drawRect(x + 1, y + 1, x + 18, y + 18, 0xFFFFFFFF);
-		Gui.drawRect(x + 1, y + 1, x + 17, y + 17, 0xFF8B8B8B);
+		int[] pal = org.neu.unofficial.util.PackTheme.palette();
+		Gui.drawRect(x, y, x + 18, y + 18, pal[3]);
+		Gui.drawRect(x + 1, y + 1, x + 18, y + 18, pal[2]);
+		Gui.drawRect(x + 1, y + 1, x + 17, y + 17, pal[1]);
 	}
 
 	@Override

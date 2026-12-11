@@ -43,8 +43,28 @@ public final class PackTheme {
 	private static final int[] VANILLA = {0xC6C6C6, 0x8B8B8B, 0xFFFFFF, 0x373737, 0x555555, 0x000000};
 	private static final int[][] POINTS = {{100, 6}, {16, 26}, {3, 3}, {7, 17}, {173, 219}, {1, 1}};
 
+	private static int[] argbPalette;
+
+	/** Couleurs du pack en ARGB, dans l'ordre : panneau, fente, clair, fente sombre, ombre, noir. */
+	public static int[] palette() {
+		if (argbPalette != null) return argbPalette;
+		int[] out = new int[VANILLA.length];
+		for (int i = 0; i < out.length; i++) out[i] = 0xFF000000 | VANILLA[i];
+		try (InputStream in = Minecraft.getInstance().getResourceManager().getResourceOrThrow(PALETTE_SOURCE).open(); NativeImage pal = NativeImage.read(in)) {
+			int[] px = pal.getPixelsABGR();
+			for (int i = 0; i < out.length; i++) {
+				int c = px[POINTS[i][1] * pal.getWidth() + POINTS[i][0]];
+				out[i] = (c & 0xFF00FF00) | ((c & 0xFF) << 16) | ((c >> 16) & 0xFF);
+			}
+		} catch (Throwable t) {
+			System.err.println("[NEU] Palette du pack illisible : " + t);
+		}
+		return argbPalette = out;
+	}
+
 	/** A appeler a l'ouverture d'un menu : le pack a pu changer depuis. */
 	public static void reset() {
+		argbPalette = null;
 		THEMED.clear();
 	}
 
