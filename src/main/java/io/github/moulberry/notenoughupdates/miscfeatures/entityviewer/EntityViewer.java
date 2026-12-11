@@ -113,6 +113,9 @@ public class EntityViewer {
 		}
 	}
 
+	private static final java.util.concurrent.atomic.AtomicInteger FAKE_ID = new java.util.concurrent.atomic.AtomicInteger(-1_000_000);
+	private static final java.util.Set<LivingEntity> BROKEN = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
 	public static LivingEntity constructEntity(String name, List<JsonObject> modifiers) {
 		EntityType<?> type = VALID.get(name);
 		if (type == null) {
@@ -124,6 +127,8 @@ public class EntityViewer {
 		if (type == null || level == null) return null;
 		try {
 			if (!(type.create(level, EntitySpawnReason.LOAD) instanceof LivingEntity entity)) return null;
+			// L'entite n'est jamais ajoutee au monde : sans id, d'autres mods (ex. SkyBlockAddons) plantent en appelant hashCode().
+			entity.setId(FAKE_ID.decrementAndGet());
 			for (JsonObject modifier : modifiers) applyModifier(entity, modifier);
 			return entity;
 		} catch (Exception e) {
@@ -223,7 +228,8 @@ public class EntityViewer {
 
 	/** Dessine l'entite pieds poses en (posX, posY), tete tournee vers la souris (meme signature que l'original). */
 	public static void renderEntity(LivingEntity entity, int posX, int posY, int mouseX, int mouseY) {
-		if (entity == null) return;
+		if (entity == null || BROKEN.contains(entity)) return;
+		try {
 		var player = Minecraft.getInstance().player;
 		if (player != null) entity.tickCount = player.tickCount;
 		float h = Math.max(entity.getBbHeight(), 0.1f);
@@ -234,5 +240,10 @@ public class EntityViewer {
 		InventoryScreen.extractEntityInInventoryFollowsMouse(
 			Utils.graphics(), posX - 40, cy - halfH - 4, posX + 40, cy + halfH + 4, scale, 0.0625f, mouseX, mouseY, entity
 		);
+		} catch (Throwable t) {
+			// Un rendu 3D qui echoue (mod tiers, entite invalide) ne doit jamais faire planter le jeu : on arrete de dessiner cette entite.
+			BROKEN.add(entity);
+			System.err.println("[NEU] Rendu 3D desactive pour une entite : " + t);
+		}
 	}
 }
