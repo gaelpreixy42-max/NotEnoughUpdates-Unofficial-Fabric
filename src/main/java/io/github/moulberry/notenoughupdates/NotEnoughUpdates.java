@@ -74,14 +74,8 @@ public class NotEnoughUpdates {
 		return hasSkyblockScoreboard();
 	}
 
-	/** Comptes toujours traites comme etant sur SkyBlock (affichage de l inventaire meme en solo). */
-	private static boolean isAlwaysSkyblockUser() {
-		var user = net.minecraft.client.Minecraft.getInstance().getUser();
-		return user != null && "GaelPreixy".equalsIgnoreCase(user.getName());
-	}
-
 	public boolean hasSkyblockScoreboard() {
-		return hasSkyblockScoreboard || isAlwaysSkyblockUser();
+		return hasSkyblockScoreboard;
 	}
 
 	public void updateSkyblockScoreboard() {
