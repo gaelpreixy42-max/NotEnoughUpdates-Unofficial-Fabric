@@ -111,7 +111,15 @@ public final class NeuItemStacks {
 		for (int i = lore.size() - 1; i >= 0; i--) {
 			String line = lore.get(i).replaceAll("\u00a7.", "").trim();
 			for (String r : RARITIES) {
-				if (line.startsWith(r)) return Identifier.fromNamespaceAndPath("hypixel_skyblock", r.toLowerCase(java.util.Locale.ROOT).replace(' ', '_'));
+				if (line.startsWith(r)) {
+					String n = r.toLowerCase(java.util.Locale.ROOT).replace(' ', '_');
+					// Sans le pack Hypixel les sprites n'existent pas : on garde le tooltip normal (sinon texture magenta).
+					var rm = net.minecraft.client.Minecraft.getInstance().getResourceManager();
+					for (String part : new String[]{"_frame", "_background"}) {
+						if (rm.getResource(Identifier.fromNamespaceAndPath("hypixel_skyblock", "textures/gui/sprites/tooltip/" + n + part + ".png")).isEmpty()) return null;
+					}
+					return Identifier.fromNamespaceAndPath("hypixel_skyblock", n);
+				}
 			}
 		}
 		return null;
