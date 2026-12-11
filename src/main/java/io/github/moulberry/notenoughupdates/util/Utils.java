@@ -271,6 +271,7 @@ public class Utils {
 		List<Component> comps = new ArrayList<>(lines.size());
 		for (String l : lines) comps.add(LegacyTextAdapter.of(l));
 		// Dessin immediat : la file « tooltip pour la frame suivante » est deja videe quand NEU dessine apres l'ecran.
+		net.minecraft.resources.Identifier style = org.neu.unofficial.util.NeuItemStacks.rarityTooltipStyle(lines);
 		try {
 			List<net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent> parts = new ArrayList<>();
 			for (Component c : comps) parts.add(net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent.create(c.getVisualOrderText()));
@@ -280,11 +281,11 @@ public class Utils {
 				}
 			}
 			Object[] args = tooltipMethod.getParameterCount() == 7
-				? new Object[]{font(), parts, mouseX, mouseY, net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE, null, false}
-				: new Object[]{font(), parts, mouseX, mouseY, net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE, null};
+				? new Object[]{font(), parts, mouseX, mouseY, net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE, style, false}
+				: new Object[]{font(), parts, mouseX, mouseY, net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE, style};
 			tooltipMethod.invoke(graphics, args);
 		} catch (ReflectiveOperationException | RuntimeException e) {
-			graphics.setComponentTooltipForNextFrame(font(), comps, mouseX, mouseY);
+			graphics.setComponentTooltipForNextFrame(font(), comps, mouseX, mouseY, style);
 		}
 	}
 

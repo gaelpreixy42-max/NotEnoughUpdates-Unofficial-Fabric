@@ -107,7 +107,7 @@ public final class NeuItemStacks {
 	private static final String[] RARITIES = {"VERY SPECIAL", "ULTIMATE", "SUPREME", "MYTHIC", "LEGENDARY", "DIVINE", "EPIC", "UNCOMMON", "COMMON", "RARE", "SPECIAL", "ADMIN"};
 
 	/** Style de bulle "hypixel_skyblock:<rarete>" (pack officiel Hypixel) : cadre colore selon la ligne de rarete du lore. Sans le pack, Minecraft retombe sur le style normal. */
-	private static Identifier rarityTooltipStyle(List<String> lore) {
+	public static Identifier rarityTooltipStyle(List<String> lore) {
 		for (int i = lore.size() - 1; i >= 0; i--) {
 			String line = lore.get(i).replaceAll("\u00a7.", "").trim();
 			for (String r : RARITIES) {
