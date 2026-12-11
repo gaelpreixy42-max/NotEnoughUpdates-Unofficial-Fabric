@@ -8,6 +8,8 @@ from Minecraft 1.8.9 Forge to **Minecraft 26.2 and 26.3 on Fabric**, with
 > Microsoft. Please do not report issues of this port to them; use this repository's issues instead.
 > Use it at your own risk and check the rules of the servers you play on.
 
+<p align="center"><img src="docs/screenshots/icon.png" width="128" alt="NEUU icon"></p>
+
 ## What it includes
 
 - **NEU**: item list and search, recipes (with 3D mob drops), prices, storage overlay, inventory buttons, slot locking,
@@ -16,6 +18,24 @@ from Minecraft 1.8.9 Forge to **Minecraft 26.2 and 26.3 on Fabric**, with
   tracker, HUDs, run statistics, party finder and optional chat.
 
 Full list, with what is ported, partial or missing: **[FEATURES.md](FEATURES.md)**.
+
+## Screenshots
+
+![NEU item list](docs/screenshots/item-list.png)
+*The NEU item list with pages, sorting and category filters.*
+
+![NEU options](docs/screenshots/neu-options.png)
+*The full NEU options screen, with the same categories as the original.*
+
+![SBBS options](docs/screenshots/sbbs-options.png)
+*The SBBS options screen.*
+
+![Field Guide HUD](docs/screenshots/field-guide-hud.png)
+*Critter Safari field guide and Hunter trades panels (SBBS).*
+
+![Search bar](docs/screenshots/search-bar.png)
+![Calendar timer](docs/screenshots/calendar-timer.png)
+
 
 ## Status
 
