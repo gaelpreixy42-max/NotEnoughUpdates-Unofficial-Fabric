@@ -99,7 +99,22 @@ public final class NeuItemStacks {
 		List<Component> lore = new ArrayList<>(item.lore().size());
 		for (String line : item.lore()) lore.add(LegacyText.toComponent(line));
 		stack.set(DataComponents.LORE, new ItemLore(lore));
+		Identifier style = rarityTooltipStyle(item.lore());
+		if (style != null) stack.set(DataComponents.TOOLTIP_STYLE, style);
 		return stack;
+	}
+
+	private static final String[] RARITIES = {"VERY SPECIAL", "ULTIMATE", "SUPREME", "MYTHIC", "LEGENDARY", "DIVINE", "EPIC", "UNCOMMON", "COMMON", "RARE", "SPECIAL", "ADMIN"};
+
+	/** Style de bulle "hypixel_skyblock:<rarete>" (pack officiel Hypixel) : cadre colore selon la ligne de rarete du lore. Sans le pack, Minecraft retombe sur le style normal. */
+	private static Identifier rarityTooltipStyle(List<String> lore) {
+		for (int i = lore.size() - 1; i >= 0; i--) {
+			String line = lore.get(i).replaceAll("\u00a7.", "").trim();
+			for (String r : RARITIES) {
+				if (line.startsWith(r)) return Identifier.fromNamespaceAndPath("hypixel_skyblock", r.toLowerCase(java.util.Locale.ROOT).replace(' ', '_'));
+			}
+		}
+		return null;
 	}
 
 	/** Couleur des armures en cuir : display.color (NBT 1.8) -> composant DYED_COLOR. */
