@@ -331,7 +331,7 @@ public class Utils {
 	}
 
 	public static String getDiscordInvite() {
-		return "discord.gg/tNSkq8KjA8"; // TODO(constants) : l'original lit Constants.MISC.discordInvite quand le repo est charge
+		return "github.com/gaelpreixy42-max/NEU-Unofficial-Fabric/issues"; // support de ce port non officiel (pas celui de l'equipe NEU)
 	}
 
 	public static void recursiveDelete(java.io.File file) {

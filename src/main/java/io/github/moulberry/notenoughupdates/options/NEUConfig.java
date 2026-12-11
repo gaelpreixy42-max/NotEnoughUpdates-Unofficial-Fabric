@@ -124,35 +124,16 @@ public class NEUConfig extends Config {
 
 	@Override
 	public List<Social> getSocials() {
+		// Les liens de Moulberry (Twitch, Patreon, YouTube, Twitter, Discord) ont ete retires : ce port n'est pas affilie a l'equipe NEU.
 		return Arrays.asList(
-			social(
-				"Twitch",
-				"twitch",
-				"https://twitch.tv/moulberry2"
-			),
-			social(
-				"Patreon",
-				"patreon",
-				"https://patreon.com/moulberry"
-			),
-			social(
-				"YouTube",
-				"youtube",
-				"https://www.youtube.com/channel/UCPh-OKmRSS3IQi9p6YppLcw"
-			),
-			social(
-				"Twitter",
-				"twitter",
-				"https://twitter.com/moulberry/"
-			),
 			social(
 				"GitHub",
 				"github",
-				"https://github.com/NotEnoughUpdates/NotEnoughUpdates"
+				"https://github.com/gaelpreixy42-max/NEU-Unofficial-Fabric"
 			),
 			social(
-				"Discord",
-				"discord",
+				"Issues",
+				"github",
 				"https://" + Utils.getDiscordInvite()
 			)
 		);
@@ -160,7 +141,7 @@ public class NEUConfig extends Config {
 
 	@Override
 	public StructuredText getTitle() {
-		return StructuredText.of("\u00a77NotEnoughUpdates " + NotEnoughUpdates.VERSION + " by \u00a75Moulberry");
+		return StructuredText.of("\u00a77NEU Unofficial Fabric " + NotEnoughUpdates.VERSION + " \u00a78- unofficial port, based on NotEnoughUpdates by \u00a75Moulberry");
 	}
 
 	/**

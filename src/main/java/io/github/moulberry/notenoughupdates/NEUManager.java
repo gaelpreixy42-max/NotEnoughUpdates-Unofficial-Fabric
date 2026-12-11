@@ -940,7 +940,7 @@ public class NEUManager {
 					"§cThis might be caused by an outdated version of neu",
 					"§c(or by not using the prerelease repository if you are using a prerelease of neu).",
 					"§aYour repository will still work, but is in a suboptimal state.",
-					"§eJoin §b" + Utils.getDiscordInvite() + " §efor help."
+					"§eReport it on §b" + Utils.getDiscordInvite() + "§e."
 				);
 			});
 	}

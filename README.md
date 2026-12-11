@@ -32,3 +32,10 @@ Jars are written to `build/libs/`.
 NotEnoughUpdates is licensed under the **GNU LGPL v3 or later** (see `COPYING` and `COPYING.LESSER`); this port keeps
 the same licence and the original copyright notices. The integrated SBBS code is MIT. Third-party libraries keep
 their own licences.
+## Legal
+
+- **Unofficial, modified port**: not affiliated with or endorsed by Moulberry, the NotEnoughUpdates team, Hypixel, Mojang or Microsoft. Do not ask them for support.
+- Code: **LGPL-3.0-or-later** (`COPYING`, `COPYING.LESSER`); SBBS part (`dev/sbbs`): **MIT** (`licenses/`). See [NOTICE.md](NOTICE.md) for the full list of third-party components, modifications and assets.
+- Credits: NotEnoughUpdates (Moulberry and contributors), Critter Mod (MrCloudy2), SkyHanni-REPO (hannibal2), MoulConfig, nealisp.
+- What the mod contacts and sends: [PRIVACY.md](PRIVACY.md). Feature list: [FEATURES.md](FEATURES.md).
+- The official Hypixel resource pack is not bundled.

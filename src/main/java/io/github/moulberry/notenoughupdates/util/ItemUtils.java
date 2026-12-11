@@ -1,3 +1,23 @@
+/*
+ * Copyright (C) 2022-2026 NotEnoughUpdates contributors and NEU-Unofficial-Fabric contributors
+ *
+ * This file is part of NEU-Unofficial-Fabric, an unofficial and modified port of NotEnoughUpdates
+ * to Minecraft 26.x on Fabric. It is not affiliated with Moulberry or the NotEnoughUpdates team.
+ *
+ * NEU-Unofficial-Fabric is free software: you can redistribute it
+ * and/or modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation, either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * NEU-Unofficial-Fabric is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with NEU-Unofficial-Fabric. If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package io.github.moulberry.notenoughupdates.util;
 
 import net.minecraft.core.component.DataComponents;
@@ -127,7 +147,7 @@ public class ItemUtils {
 			ItemStack stack = createQuestionMarkSkull("\u00a7cUnknown Pet");
 			appendLore(stack, java.util.Arrays.asList("\u00a7cNull Pet", "",
 				"\u00a7cIf you expected it to be there please send a message in",
-				"\u00a7c\u00a7l#neu-support \u00a7r\u00a7con \u00a7l" + Utils.getDiscordInvite()));
+				"\u00a7cReport it on \u00a7l" + Utils.getDiscordInvite()));
 			return stack;
 		}
 		String petname = currentPet.petType;
@@ -148,7 +168,7 @@ public class ItemUtils {
 			petItemstack = createQuestionMarkSkull("\u00a7cUnknown Pet");
 			appendLore(petItemstack, java.util.Arrays.asList("\u00a7cThis pet is not saved in the repository", "",
 				"\u00a7cIf you expected it to be there please send a message in",
-				"\u00a7c\u00a7l#neu-support \u00a7r\u00a7con \u00a7l" + Utils.getDiscordInvite()));
+				"\u00a7cReport it on \u00a7l" + Utils.getDiscordInvite()));
 		}
 		java.util.Map<String, String> replacements = NEU.manager.getPetLoreReplacements(petname, tier, (int) Math.floor(level));
 		if (heldItem != null) {

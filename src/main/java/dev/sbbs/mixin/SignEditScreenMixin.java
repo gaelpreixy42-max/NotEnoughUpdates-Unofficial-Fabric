@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 MrCloudy2 (Critter Mod) and GaelPreixy (SkyBlock Better Safari).
+// Part of SkyBlock Better Safari, included in NEU-Unofficial-Fabric. See licenses/MIT-CritterMod-SBBS.txt.
+
 package dev.sbbs.mixin;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;

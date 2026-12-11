@@ -1,0 +1,44 @@
+# Features
+
+Status legend: **Ported** = code ported from NEU 2.6.x (1.8.9) to Minecraft 26.x; **Partial** = ported with limits;
+**Not ported** = not available. Only compile-checked unless noted; in-game checks so far: item panel, search, prices,
+recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
+
+## NotEnoughUpdates (unofficial port)
+
+### Item list and overlay (Ported)
+- Item panel with search (name/lore/ids, operators), sort by alphabetical / rarity / value, category filters (weapon, armor, accessory, pet, mob, all)
+- Item tooltips with BIN / bazaar / auction-average prices (BIN falls back to the public Hypixel auctions API if the NEU price server is down)
+- Recipe viewer: crafting, forge, trade, mob drops (3D mob + panorama background), NPC shop, kat, essence, wiki links, usage/recipe browsing
+- Resource-pack item models in the list (official Hypixel SkyBlock pack not bundled; installed packs are used in pack order)
+- Toolbar, quick commands, quick-command buttons, navigation Prev/Next
+- Inventory buttons with editor (Ported; editor popup input still being fixed)
+- Slot locking and slot binding, tooltip tweaks, item overlays (stack sizes, enchant colours, pet colours)
+
+### Menus and overlays (Ported / Partial)
+- Storage GUI overlay (Ender Chest and backpacks, persisted between sessions)
+- Enchanting solvers (Chronomatron, Ultrasequencer, Superpairs), improved SB menus, calendar overlay, trade menu
+- Skill, todo and slayer overlays; pet overlay; accessory bag overlay; museum helper; minion helper and minion overlay
+- Wardrobe keybinds, price graph (needs the external server), bazaar/auction-house tweaks, recipe tweaks
+- Mining (Dwarven overlay, HotM layout via nealisp), fishing helper, garden, dungeons (chest worth, win screen, solvers), world renderer
+- Fairy soul finder and waypoint tracking
+- Profile viewer (`/pv`) with basic, dungeons, extra, inventories, collections, pets, mining, bestiary, museum, rift, trophy fish, bingo, sacks pages
+- Full options screen with the same categories as the original (About, Misc, GUI Locations, Notifications, Item List, Toolbar, Inventory Buttons, Slot Locking, Tooltip Tweaks, Item Overlays, Skill/Todo/Slayer Overlays, Storage GUI, Dungeons, Enchanting, Mining, Fishing, Garden, Improved SB Menus, Calendar, Trade Menu, Pet Overlay, World Renderer, AH Tweaks, Bazaar Tweaks, Recipe Tweaks, Price Graph, Wardrobe Keybinds, Accessory Bag, Museum, Profile Viewer, Minion Helper, APIs) and HUD position editor
+- Whole configuration saved on exit, every 2 minutes, and backed up at startup
+
+### Not ported / removed
+Dungeon map, cosmetic capes (removed on purpose, person-specific content), Equipment HUD (option removed), smooth AOTE/Hyperion and etherwarp zoom,
+Builder's Wand/Ruler, emissary labels, WitherCloakChanger, IQTest, wkhtmltoimage wiki renderer, tab-list task queue, developer panes,
+the original auto-updater, a few mob 3D modifiers (riding, charged, wither data, horse), GUI-scale option in the position editor,
+pronouns in the profile viewer, streamer-mode scoreboard filter.
+
+## SkyBlock Better Safari (SBBS, built in; MIT)
+SBBS is a fork of Critter Mod (MrCloudy2, MIT).
+- Safari navigation (**H**), routes to Hideyho's hiding places, bells, floor drops, biomes, Birdfeeder, ritual, gem podiums; **J** skips a spot
+- Safari map (**M**) with click-to-navigate; Hideyho finder; nearest-critter tracker (line of sight only); hideonwall perch waypoints; biome names
+- Field-guide HUD, targets panel, five themes, own options screen, run screen (**K**), log, species totals, bests, CSV export
+- Party finder (on by default; `/sbbs pf`) with shared adverts through the SBBS chat
+- SBBS chat (opt-in), `[SBBS]` tag for other users, missing-players warning, "Show my armor" cosmetic, optional armor sharing with party
+- Session profit panel (shards, Safari Essence, Rainbow Feathers at bazaar prices), HUD selection tab, objectives per biome
+- Online counter (on by default, can be turned off), update notice, Critter Mod history import
+- Details and privacy: `PRIVACY.md`, `PRIVACY_SBBS.md`

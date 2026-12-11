@@ -2,10 +2,20 @@
 	"schemaVersion": 1,
 	"id": "neuunofficial",
 	"version": "${version}",
-	"name": "NotEnoughUpdates Unofficial (Fabric)",
-	"description": "Port Fabric non officiel de NotEnoughUpdates. Base sur NotEnoughUpdates, LGPL-3.0-or-later. Non affilie a Moulberry ni a l'equipe NEU.",
-	"authors": [ "NotEnoughUpdates contributors (code d'origine)", "Port non officiel" ],
-	"license": "LGPL-3.0-or-later",
+	"name": "NEU Unofficial Fabric",
+	"description": "Unofficial and modified port of NotEnoughUpdates to Minecraft 26.x on Fabric, with SkyBlock Better Safari (SBBS) built in. Not affiliated with Moulberry, the NotEnoughUpdates team, Hypixel, Mojang or Microsoft.",
+	"authors": [ "GaelPreixy (port and SBBS)", "NotEnoughUpdates contributors (original code)" ],
+	"contributors": [
+		"Moulberry and the NotEnoughUpdates contributors (NotEnoughUpdates, LGPL-3.0-or-later)",
+		"MrCloudy2 (Critter Mod, MIT)",
+		"hannibal2 (SkyHanni-REPO route data, MIT)"
+	],
+	"contact": {
+		"homepage": "https://github.com/gaelpreixy42-max/NEU-Unofficial-Fabric",
+		"sources": "https://github.com/gaelpreixy42-max/NEU-Unofficial-Fabric",
+		"issues": "https://github.com/gaelpreixy42-max/NEU-Unofficial-Fabric/issues"
+	},
+	"license": [ "LGPL-3.0-or-later", "MIT" ],
 	"environment": "client",
 	"accessWidener": "neuunofficial.accesswidener",
 	"mixins": [ "sbbs.mixins.json" ],
