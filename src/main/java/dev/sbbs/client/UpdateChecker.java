@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 MrCloudy2 (Critter Mod) and GaelPreixy (SkyBlock Better Safari).
-// Part of SkyBlock Better Safari, included in NEU-Unofficial-Fabric. See licenses/MIT-CritterMod-SBBS.txt.
+// Part of SkyBlock Better Safari, included in NotEnoughUpdates-Unofficial-Fabric. See licenses/MIT-CritterMod-SBBS.txt.
 
 package dev.sbbs.client;
 
@@ -32,7 +32,7 @@ import java.time.Duration;
 public final class UpdateChecker {
 
 	/** {@code owner/repository} on GitHub; empty until the mod is published there. */
-	private static final String REPOSITORY = "gaelpreixy42-max/NEU-Unofficial-Fabric";
+	private static final String REPOSITORY = "gaelpreixy42-max/NotEnoughUpdates-Unofficial-Fabric";
 
 	private static final long DELAY_MILLIS = 8000;
 

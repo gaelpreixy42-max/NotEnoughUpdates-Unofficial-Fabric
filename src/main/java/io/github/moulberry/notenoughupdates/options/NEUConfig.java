@@ -129,7 +129,7 @@ public class NEUConfig extends Config {
 			social(
 				"GitHub",
 				"github",
-				"https://github.com/gaelpreixy42-max/NEU-Unofficial-Fabric"
+				"https://github.com/gaelpreixy42-max/NotEnoughUpdates-Unofficial-Fabric"
 			),
 			social(
 				"Issues",

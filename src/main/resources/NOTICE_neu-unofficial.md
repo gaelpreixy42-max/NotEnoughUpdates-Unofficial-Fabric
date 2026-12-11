@@ -1,6 +1,6 @@
 # Legal notice and third-party credits
 
-**NEU-Unofficial-Fabric** (this project) is an **unofficial, modified port** of
+**NotEnoughUpdates-Unofficial-Fabric** (this project) is an **unofficial, modified port** of
 [NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) (NEU) to Minecraft 26.2 / 26.3 on Fabric,
 with [SkyBlock Better Safari](https://github.com/gaelpreixy42-max/.SkyBlock-Better-Safari) (SBBS) built in.
 
@@ -32,7 +32,7 @@ This is **not** the original NotEnoughUpdates. It was modified, mainly:
 
 Original copyright notices are kept in every file that came from NEU. Files written for this port carry a header
 saying so. The complete source code of this version is in this repository
-(https://github.com/gaelpreixy42-max/NEU-Unofficial-Fabric), as the LGPL requires.
+(https://github.com/gaelpreixy42-max/NotEnoughUpdates-Unofficial-Fabric), as the LGPL requires.
 
 ## 2. Software included or used
 

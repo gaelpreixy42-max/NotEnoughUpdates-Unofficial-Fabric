@@ -1,6 +1,6 @@
 # Privacy
 
-What NEU-Unofficial-Fabric contacts, what it sends, and why. The mod is client-side; it has no account system of its
+What NotEnoughUpdates-Unofficial-Fabric contacts, what it sends, and why. The mod is client-side; it has no account system of its
 own. Nothing below is sent unless the matching feature is used, except where marked **at startup / automatic**.
 Turn a feature off in its settings to stop its requests.
 
@@ -38,6 +38,6 @@ any website; Cloudflare processes it to deliver the service.
 
 ## C. Your rights
 You can ask what is held about you, ask for erasure or object by
-[opening an issue](https://github.com/gaelpreixy42-max/NEU-Unofficial-Fabric/issues) (issues are public: do not
+[opening an issue](https://github.com/gaelpreixy42-max/NotEnoughUpdates-Unofficial-Fabric/issues) (issues are public: do not
 post personal data). For services run by others (GitHub, Mojang, the NEU services, Cloudflare), contact them
 directly. If you are in the EU you may also complain to your data protection authority.

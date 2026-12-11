@@ -1,4 +1,4 @@
-# NEU-Unofficial-Fabric
+# NotEnoughUpdates-Unofficial-Fabric
 
 An **unofficial, modified port** of [NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) (NEU)
 from Minecraft 1.8.9 Forge to **Minecraft 26.2 and 26.3 on Fabric**, with
