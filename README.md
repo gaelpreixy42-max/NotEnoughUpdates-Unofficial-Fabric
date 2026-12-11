@@ -1,20 +1,36 @@
 # NEU-Unofficial-Fabric
 
-An unofficial port of [NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) (NEU) from
-Minecraft 1.8.9 Forge to **Minecraft 26.2 and 26.3 on Fabric**. The goal is to keep the same layout, features,
-settings and menus as the original.
+An **unofficial, modified port** of [NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) (NEU)
+from Minecraft 1.8.9 Forge to **Minecraft 26.2 and 26.3 on Fabric**, with
+**SkyBlock Better Safari (SBBS)** built in. It aims to keep the layout, features, settings and menus of the original.
 
-> **Not affiliated with Moulberry or the NotEnoughUpdates team.** Please do not report issues of this port to them.
+> **Not affiliated with, endorsed by or supported by** Moulberry, the NotEnoughUpdates team, Hypixel, Mojang or
+> Microsoft. Please do not report issues of this port to them; use this repository's issues instead.
+> Use it at your own risk and check the rules of the servers you play on.
+
+## What it includes
+
+- **NEU**: item list and search, recipes (with 3D mob drops), prices, storage overlay, inventory buttons, slot locking,
+  profile viewer (`/pv`), overlays, solvers, mining/fishing/garden/dungeon helpers, full options screen.
+- **SBBS** (a fork of [Critter Mod](https://github.com/MrCloudy2/critterMod)): Critter Safari navigation, map,
+  tracker, HUDs, run statistics, party finder and optional chat.
+
+Full list, with what is ported, partial or missing: **[FEATURES.md](FEATURES.md)**.
 
 ## Status
 
-Version 2.7.0. Most modules are ported and compile on both targets, but a large part of the port has only been
-tested briefly in game. Expect bugs. Not ported (yet): see `wip/` and the issues list.
+Version 2.7.0. Most modules compile on both targets, but a large part has only been tested briefly in game.
+Expect bugs.
 
-- The Hypixel SkyBlock **official resource pack** is supported for the item list (not bundled: it is under Hypixel's own licence).
-- The automatic updater of the original is **disabled**; no original signing key is used.
-- Item/price data comes from the public [NEU-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT) and the Hypixel API.
+- The Hypixel SkyBlock **official resource pack** is supported in the item list, but not bundled (Hypixel's licence).
+- The original auto-updater is **disabled**; no original signing key is used.
+- Item and recipe data comes from the public [NEU-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT).
 - If `moulberry.codes` is unreachable, lowest-BIN prices are computed from the public Hypixel auctions API.
+
+## Install
+
+Fabric Loader 0.20.1+, Fabric API and Fabric Language Kotlin, Java 25, Minecraft 26.2 or 26.3.
+Put the jar matching your Minecraft version in `mods/`. Do not run it together with Critter Mod (SBBS replaces it).
 
 ## Build
 
@@ -27,15 +43,9 @@ Requires Java 25.
 
 Jars are written to `build/libs/`.
 
-## Licence
+## Licence and credits
 
-NotEnoughUpdates is licensed under the **GNU LGPL v3 or later** (see `COPYING` and `COPYING.LESSER`); this port keeps
-the same licence and the original copyright notices. The integrated SBBS code is MIT. Third-party libraries keep
-their own licences.
-## Legal
-
-- **Unofficial, modified port**: not affiliated with or endorsed by Moulberry, the NotEnoughUpdates team, Hypixel, Mojang or Microsoft. Do not ask them for support.
-- Code: **LGPL-3.0-or-later** (`COPYING`, `COPYING.LESSER`); SBBS part (`dev/sbbs`): **MIT** (`licenses/`). See [NOTICE.md](NOTICE.md) for the full list of third-party components, modifications and assets.
-- Credits: NotEnoughUpdates (Moulberry and contributors), Critter Mod (MrCloudy2), SkyHanni-REPO (hannibal2), MoulConfig, nealisp.
-- What the mod contacts and sends: [PRIVACY.md](PRIVACY.md). Feature list: [FEATURES.md](FEATURES.md).
-- The official Hypixel resource pack is not bundled.
+- NEU code and this port: **LGPL-3.0-or-later** (`COPYING`, `COPYING.LESSER`). SBBS code (`dev/sbbs`): **MIT** (`licenses/`).
+- Credits: NotEnoughUpdates (Moulberry and contributors), Critter Mod (MrCloudy2), SkyHanni-REPO (hannibal2),
+  MoulConfig, nealisp. Details, modifications made and assets: **[NOTICE.md](NOTICE.md)**.
+- What the mod contacts and sends: **[PRIVACY.md](PRIVACY.md)** (SBBS: [PRIVACY_SBBS.md](PRIVACY_SBBS.md)).
