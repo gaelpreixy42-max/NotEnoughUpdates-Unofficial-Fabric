@@ -189,7 +189,18 @@ public class EntityViewer {
 			profile.addProperty("texture", skinId.toString());
 			var parsed = net.minecraft.world.item.component.ResolvableProfile.CODEC
 				.parse(com.mojang.serialization.JsonOps.INSTANCE, profile).result();
-			parsed.ifPresent(p -> entity.setComponent(DataComponents.PROFILE, p));
+			parsed.ifPresent(p -> {
+				entity.setComponent(DataComponents.PROFILE, p);
+				// L'entite n'est jamais ajoutee au monde, donc jamais tick() : on pose nous-memes le skin resolu.
+				try {
+					var skin = Minecraft.getInstance().playerSkinRenderCache().getOrDefault(p).playerSkin();
+					var f = entity.getClass().getDeclaredField("skin");
+					f.setAccessible(true);
+					f.set(entity, skin);
+				} catch (Throwable t) {
+					System.err.println("[NEU] Skin du mob non applique : " + t);
+				}
+			});
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

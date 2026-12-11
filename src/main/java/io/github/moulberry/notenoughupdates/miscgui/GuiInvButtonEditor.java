@@ -305,6 +305,29 @@ public class GuiInvButtonEditor extends Screen {
 		}
 	}
 
+	/** L'ancienne texture inventory.png a disparu en 26.x : on redessine le fond de l'inventaire a la main. */
+	private void drawInventoryBackground(int x, int y) {
+		final int light = 0xFFFFFFFF, dark = 0xFF555555, panel = 0xFFC6C6C6, well = 0xFF8B8B8B;
+		Gui.drawRect(x, y, x + xSize, y + ySize, 0xFF000000);
+		Gui.drawRect(x + 1, y + 1, x + xSize - 1, y + ySize - 1, light);
+		Gui.drawRect(x + 3, y + 3, x + xSize, y + ySize, dark);
+		Gui.drawRect(x + 3, y + 3, x + xSize - 3, y + ySize - 3, panel);
+		Gui.drawRect(x + 26, y + 8, x + 76, y + 78, 0xFF373737);
+		Gui.drawRect(x + 27, y + 9, x + 76, y + 78, well);
+		for (int i = 0; i < 4; i++) slot(x + 8, y + 8 + 18 * i);
+		slot(x + 77, y + 62);
+		for (int cx = 0; cx < 2; cx++) for (int cy = 0; cy < 2; cy++) slot(x + 98 + 18 * cx, y + 18 + 18 * cy);
+		slot(x + 154, y + 28);
+		for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) slot(x + 8 + 18 * col, y + 84 + 18 * row);
+		for (int col = 0; col < 9; col++) slot(x + 8 + 18 * col, y + 142);
+	}
+
+	private static void slot(int x, int y) {
+		Gui.drawRect(x, y, x + 18, y + 18, 0xFF373737);
+		Gui.drawRect(x + 1, y + 1, x + 18, y + 18, 0xFFFFFFFF);
+		Gui.drawRect(x + 1, y + 1, x + 17, y + 17, 0xFF8B8B8B);
+	}
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTicks) {
 		Utils.beginFrame(g);
@@ -315,9 +338,7 @@ public class GuiInvButtonEditor extends Screen {
 
 		GlStateManager.enableDepth();
 
-		Utils.bindTexture(INVENTORY);
-		GlStateManager.color(1, 1, 1, 1);
-		Utils.drawTexturedRect(guiLeft, guiTop, xSize, ySize, 0, xSize / 256f, 0, ySize / 256f, 1);
+		drawInventoryBackground(guiLeft, guiTop);
 
 
 		for (NEUConfig.InventoryButton button : NotEnoughUpdates.INSTANCE.config.hidden.inventoryButtons) {
