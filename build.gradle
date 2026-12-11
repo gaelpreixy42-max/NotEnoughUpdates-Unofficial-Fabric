@@ -1,0 +1,75 @@
+plugins {
+	id 'org.jetbrains.kotlin.jvm' version '2.5.0'
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+}
+
+// Une seule base de code, deux cibles : le fichier versions/<mc>.properties choisit la version.
+def vprops = new Properties()
+file("versions/${project.mc}.properties").withInputStream { vprops.load(it) }
+def mcVersion = vprops.getProperty('minecraft_version')
+def fabricApiVersion = vprops.getProperty('fabric_api_version')
+def moulconfigArtifact = vprops.getProperty('moulconfig_artifact')
+
+version = "${project.mod_version}+mc${mcVersion}"
+group = 'org.neu.unofficial'
+base { archivesName = 'neu-unofficial' }
+
+repositories {
+	maven { url = 'https://maven.notenoughupdates.org/releases' }
+	maven { url = 'https://repo.nea.moe/releases' }
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${mcVersion}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	compileOnly "org.projectlombok:lombok:1.18.42"
+	annotationProcessor "org.projectlombok:lombok:1.18.42"
+	implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
+	implementation "net.fabricmc:fabric-language-kotlin:${project.flk_version}"
+
+	// MoulConfig : bibliotheque de config de NEU (menus de reglages), embarquee dans le jar.
+	implementation "org.notenoughupdates.moulconfig:${moulconfigArtifact}:${project.moulconfig_version}"
+	include "org.notenoughupdates.moulconfig:${moulconfigArtifact}:${project.moulconfig_version}"
+
+	// nealisp : petit langage d'expressions utilise par la disposition de l'arbre HotM (comme dans l'original).
+	implementation "moe.nea:nealisp:1.1.0"
+	include "moe.nea:nealisp:1.1.0"
+}
+
+processResources {
+	def v = project.version
+	def mc = mcVersion
+	inputs.property 'version', v
+	inputs.property 'mc', mc
+	filesMatching('fabric.mod.json') {
+		expand 'version': v, 'mc': mc
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+	it.options.compilerArgs << '-Xmaxerrs' << '3000'
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from('COPYING') { rename { "${it}_neu-unofficial" } }
+	from('COPYING.LESSER') { rename { "${it}_neu-unofficial" } }
+}
+
+loom {
+	accessWidenerPath = file('src/main/resources/neuunofficial.accesswidener')
+}
+
+kotlin {
+	compilerOptions {
+		jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25
+	}
+}

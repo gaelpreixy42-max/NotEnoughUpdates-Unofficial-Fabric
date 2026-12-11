@@ -1,0 +1,96 @@
+package io.github.moulberry.notenoughupdates.compat;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+
+import java.util.Set;
+
+/** Facade 1.8.9 (NBTTagCompound) au-dessus de CompoundTag. */
+public class NBTTagCompound {
+	public final CompoundTag tag;
+
+	public NBTTagCompound() {
+		this(new CompoundTag());
+	}
+
+	public NBTTagCompound(CompoundTag tag) {
+		this.tag = tag;
+	}
+
+	public boolean hasKey(String key) {
+		return tag.contains(key);
+	}
+
+	/** @param type id de type NBT 1.8 (ignore : la verification se fait par la presence de la cle) */
+	public boolean hasKey(String key, int type) {
+		return tag.contains(key);
+	}
+
+	public Set<String> getKeySet() {
+		return tag.keySet();
+	}
+
+	public String getString(String key) {
+		return tag.getStringOr(key, "");
+	}
+
+	public int getInteger(String key) {
+		return tag.getIntOr(key, 0);
+	}
+
+	public long getLong(String key) {
+		return tag.getLongOr(key, 0);
+	}
+
+	public byte getByte(String key) {
+		return tag.getByteOr(key, (byte) 0);
+	}
+
+	public short getShort(String key) {
+		return tag.getShortOr(key, (short) 0);
+	}
+
+	public double getDouble(String key) {
+		return tag.getDoubleOr(key, 0);
+	}
+
+	public float getFloat(String key) {
+		return tag.getFloatOr(key, 0);
+	}
+
+	public boolean getBoolean(String key) {
+		return tag.getBooleanOr(key, false);
+	}
+
+	public NBTTagCompound getCompoundTag(String key) {
+		return new NBTTagCompound(tag.getCompoundOrEmpty(key));
+	}
+
+	public NBTTagList getTagList(String key, int type) {
+		return new NBTTagList(tag.getListOrEmpty(key));
+	}
+
+	public void setString(String key, String v) { tag.putString(key, v); }
+
+	public void setInteger(String key, int v) { tag.putInt(key, v); }
+
+	public void setLong(String key, long v) { tag.putLong(key, v); }
+
+	public void setByte(String key, byte v) { tag.putByte(key, v); }
+
+	public void setBoolean(String key, boolean v) { tag.putBoolean(key, v); }
+
+	public void setDouble(String key, double v) { tag.putDouble(key, v); }
+
+	public void setTag(String key, NBTTagCompound v) { tag.put(key, v.tag); }
+
+	public void setTag(String key, NBTTagList v) { tag.put(key, v.list); }
+
+	public Tag raw(String key) { return tag.get(key); }
+
+	@Override
+	public String toString() {
+		return tag.toString();
+	}
+}

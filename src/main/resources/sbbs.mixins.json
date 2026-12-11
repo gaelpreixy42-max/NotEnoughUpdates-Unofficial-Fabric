@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "dev.sbbs.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["AvatarRendererMixin", "ChatComponentMixin", "CritterModMixin", "FontMixin", "PlayerTabOverlayMixin", "BossHealthOverlayMixin", "SignEditScreenMixin", "InventoryScreenLabelsMixin", "SlotLockingMixin", "LocalPlayerDropMixin", "InventorySlotMixin", "GuiGraphicsExtractorMixin", "EntityNameTagMixin",
+    "DyedItemColorMixin",
+    "ClientLevelParticleMixin", "SoundEngineMuteMixin", "BlockUpdateMixin"],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

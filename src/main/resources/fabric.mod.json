@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "neuunofficial",
+	"version": "${version}",
+	"name": "NotEnoughUpdates Unofficial (Fabric)",
+	"description": "Port Fabric non officiel de NotEnoughUpdates. Base sur NotEnoughUpdates, LGPL-3.0-or-later. Non affilie a Moulberry ni a l'equipe NEU.",
+	"authors": [ "NotEnoughUpdates contributors (code d'origine)", "Port non officiel" ],
+	"license": "LGPL-3.0-or-later",
+	"environment": "client",
+	"accessWidener": "neuunofficial.accesswidener",
+	"mixins": [ "sbbs.mixins.json" ],
+	"entrypoints": {
+		"client": [ "org.neu.unofficial.NeuUnofficialClient", "dev.sbbs.SBBS" ]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~${mc}",
+		"java": ">=25",
+		"fabric-api": "*",
+		"fabric-language-kotlin": "*"
+	}
+}

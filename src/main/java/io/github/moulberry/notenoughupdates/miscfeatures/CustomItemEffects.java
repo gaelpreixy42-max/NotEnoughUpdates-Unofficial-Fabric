@@ -1,0 +1,287 @@
+/*
+ * Copyright (C) 2022-2023 NotEnoughUpdates contributors
+ *
+ * This file is part of NotEnoughUpdates.
+ *
+ * NotEnoughUpdates is free software: you can redistribute it
+ * and/or modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation, either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * NotEnoughUpdates is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with NotEnoughUpdates. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package io.github.moulberry.notenoughupdates.miscfeatures;
+
+import io.github.moulberry.notenoughupdates.NotEnoughUpdates;
+import io.github.moulberry.notenoughupdates.util.SBInfo;
+import io.github.moulberry.notenoughupdates.util.SpecialColour;
+import io.github.moulberry.notenoughupdates.util.Utils;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.SkullBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Effets d'objets : apercu du bloc d'etherwarp, treecapitator et block zapper.
+ * Non porte : AOTE/Hyperion « smooth », zoom d'etherwarp (mixins de camera), Builder's Wand/Ruler.
+ */
+public class CustomItemEffects {
+	public static final CustomItemEffects INSTANCE = new CustomItemEffects();
+
+	private static final Pattern ETHERWARP_DISTANCE = Pattern.compile("(?:up )?to (?<distance>\\d{2}) blocks away\\.");
+	private static final List<BlockPos> ZAPPER_OFFSETS = Arrays.asList(
+		new BlockPos(0, 0, -1), new BlockPos(0, 0, 1), new BlockPos(-1, 0, 0),
+		new BlockPos(1, 0, 0), new BlockPos(0, 1, 0), new BlockPos(0, -1, 0));
+	private static final Set<Block> CROPS = new HashSet<>(Arrays.asList(
+		Blocks.WHEAT, Blocks.CARROTS, Blocks.POTATOES, Blocks.PUMPKIN, Blocks.PUMPKIN_STEM, Blocks.MELON,
+		Blocks.MELON_STEM, Blocks.CACTUS, Blocks.SUGAR_CANE, Blocks.NETHER_WART, Blocks.SHORT_GRASS, Blocks.TALL_GRASS,
+		Blocks.LARGE_FERN, Blocks.FERN, Blocks.SUNFLOWER, Blocks.LILAC, Blocks.ROSE_BUSH, Blocks.PEONY));
+
+	private String denyTpReason = null;
+	private boolean usingEtherwarp = false;
+	private BlockPos etherwarpPos = null;
+	private final Set<BlockPos> zapperBlocks = new HashSet<>();
+
+	public static void register() {
+		LevelRenderEvents.BEFORE_GIZMOS.register(INSTANCE::render);
+	}
+
+	private static boolean onPrivateIsland() {
+		String loc = SBInfo.getInstance().getLocation();
+		return "dynamic".equals(loc) || "garden".equals(loc);
+	}
+
+	private static String lineText(ItemLore lore, int i) {
+		return lore.lines().get(i).getString();
+	}
+
+	private int etherwarpDistance(ItemStack held) {
+		ItemLore lore = held.get(DataComponents.LORE);
+		if (lore == null) return 0;
+		for (int i = 0; i < lore.lines().size(); i++) {
+			Matcher m = ETHERWARP_DISTANCE.matcher(Utils.cleanColour(lineText(lore, i)));
+			if (m.matches()) return Integer.parseInt(m.group("distance"));
+		}
+		return 0;
+	}
+
+	private static boolean hasEthermerge(ItemStack held) {
+		var data = held.get(DataComponents.CUSTOM_DATA);
+		return data != null && data.copyTag().contains("ethermerge");
+	}
+
+	private BlockPos raycast(Minecraft mc, double dist, double step) {
+		var player = mc.player;
+		Vec3 pos = player.getEyePosition();
+		Vec3 look = player.getLookAngle().normalize().scale(step);
+		int steps = (int) Math.ceil(dist / step);
+		for (int i = 0; i < steps; i++) {
+			pos = pos.add(look);
+			if (!mc.level.getBlockState(BlockPos.containing(pos)).isAir()) {
+				pos = pos.subtract(look);
+				Vec3 fine = look.scale(0.1);
+				for (int j = 0; j < 10; j++) {
+					pos = pos.add(fine);
+					BlockPos p2 = BlockPos.containing(pos);
+					if (!mc.level.getBlockState(p2).isAir()) return p2;
+				}
+				return BlockPos.containing(pos);
+			}
+		}
+		return null;
+	}
+
+	private String computeDeny(Minecraft mc, BlockPos pos) {
+		var level = mc.level;
+		BlockState state = level.getBlockState(pos);
+		Block block = state.getBlock();
+		boolean sign = state.is(BlockTags.SIGNS);
+		boolean noCollision = state.getCollisionShape(level, pos).isEmpty();
+		if (block == Blocks.END_PORTAL || block instanceof SkullBlock || block == Blocks.SNOW || block == Blocks.LILY_PAD
+			|| state.is(BlockTags.WOOL_CARPETS) || (noCollision && !sign)) {
+			return "Not solid!";
+		}
+		BlockPos up = pos.above();
+		BlockState above = level.getBlockState(up);
+		BlockState twoAbove = level.getBlockState(pos.above(2));
+		boolean aboveSolid = !above.isAir() && !above.is(BlockTags.WOOL_CARPETS) && !(above.getBlock() instanceof SkullBlock)
+			&& !above.getCollisionShape(level, up).isEmpty();
+		boolean twoBad = !twoAbove.isAir() && !twoAbove.is(Blocks.TALL_GRASS) && !twoAbove.is(Blocks.LARGE_FERN)
+			&& !twoAbove.is(BlockTags.WOOL_CARPETS) && !(above.getBlock() instanceof SkullBlock);
+		if (aboveSolid || above.is(BlockTags.SIGNS) || twoBad) return "No air above!";
+		return null;
+	}
+
+	private static AABB boxOf(Minecraft mc, BlockPos pos) {
+		var shape = mc.level.getBlockState(pos).getShape(mc.level, pos);
+		AABB b = shape.isEmpty() ? new AABB(0, 0, 0, 1, 1, 1) : shape.bounds();
+		return b.move(pos);
+	}
+
+	private static void fill(AABB box, String colour, boolean outline) {
+		int argb = SpecialColour.specialToChromaRGB(colour);
+		Gizmos.cuboid(box, outline ? GizmoStyle.strokeAndFill(argb | 0xFF000000, 2f, argb) : GizmoStyle.fill(argb));
+	}
+
+	private void render(LevelRenderContext ctx) {
+		var mc = Minecraft.getInstance();
+		usingEtherwarp = false;
+		etherwarpPos = null;
+		denyTpReason = null;
+		if (mc.player == null || mc.level == null) return;
+		ItemStack held = mc.player.getMainHandItem();
+		String internal = NotEnoughUpdates.INSTANCE.manager.getInternalNameForItem(held);
+		if (internal == null) {
+			zapperBlocks.clear();
+			return;
+		}
+		var cfg = NotEnoughUpdates.INSTANCE.config.itemOverlays;
+
+		// Etherwarp
+		boolean aotv = mc.player.isShiftKeyDown() && (internal.equals("ASPECT_OF_THE_VOID") || internal.equals("ASPECT_OF_THE_END"));
+		if (aotv || internal.equals("ETHERWARP_CONDUIT")) {
+			usingEtherwarp = aotv ? hasEthermerge(held) : true;
+			if (usingEtherwarp) {
+				int dist = etherwarpDistance(held);
+				if (dist > 0) {
+					BlockPos hit = raycast(mc, dist, 0.1);
+					etherwarpPos = hit;
+					denyTpReason = hit == null ? "Too far!" : computeDeny(mc, hit);
+					if (hit != null && cfg.enableEtherwarpBlockOverlay
+						&& (denyTpReason == null || !cfg.disableOverlayWhenFailed)) {
+						String colour = denyTpReason != null && cfg.changeEtherwarpColourWhenFailed
+							? cfg.etherwarpFailHighlightColour : cfg.etherwarpHighlightColour;
+						Gizmos.cuboid(boxOf(mc, hit).inflate(0.01), GizmoStyle.strokeAndFill(
+							SpecialColour.specialToChromaRGB(colour) | 0xFF000000, 2f, SpecialColour.specialToChromaRGB(colour))).setAlwaysOnTop();
+					}
+					return;
+				}
+			}
+		}
+
+		HitResult hr = mc.hitResult;
+		BlockHitResult bhr = hr instanceof BlockHitResult b && hr.getType() == HitResult.Type.BLOCK ? b : null;
+		if (internal.equals("BLOCK_ZAPPER")) {
+			renderZapper(mc, bhr, cfg);
+		} else {
+			zapperBlocks.clear();
+			if (cfg.enableTreecapOverlay && bhr != null && (internal.equals("JUNGLE_AXE") || internal.equals("TREECAPITATOR_AXE"))) {
+				renderTreecap(mc, bhr.getBlockPos(), internal.equals("TREECAPITATOR_AXE") ? 35 : 10, cfg.treecapOverlayColour);
+			}
+		}
+	}
+
+	private void renderTreecap(Minecraft mc, BlockPos start, int maxWood, String colour) {
+		var level = mc.level;
+		if (!level.getBlockState(start).is(BlockTags.LOGS)) return;
+		int woods = 0;
+		Set<BlockPos> done = new HashSet<>();
+		LinkedList<BlockPos> candidates = new LinkedList<>();
+		LinkedList<BlockPos> next = new LinkedList<>();
+		next.add(start);
+		while (woods < maxWood && !next.isEmpty()) {
+			candidates.addAll(next);
+			next.clear();
+			woods += candidates.size();
+			boolean random = woods > maxWood;
+			while (!candidates.isEmpty()) {
+				BlockPos c = candidates.pop();
+				done.add(c);
+				for (int x = -1; x <= 1; x++)
+					for (int y = -1; y <= 1; y++)
+						for (int z = -1; z <= 1; z++) {
+							if (x == 0 && y == 0 && z == 0) continue;
+							BlockPos n = c.offset(x, y, z);
+							if (!done.contains(n) && !candidates.contains(n) && !next.contains(n)
+								&& level.getBlockState(n).is(BlockTags.LOGS)) next.add(n);
+						}
+				int argb = SpecialColour.specialToChromaRGB(colour);
+				if (random) argb = (argb & 0x00FFFFFF) | (((argb >>> 24) / 2) << 24);
+				Gizmos.cuboid(boxOf(mc, c).inflate(0.001), GizmoStyle.fill(argb));
+			}
+		}
+	}
+
+	private void renderZapper(Minecraft mc, BlockHitResult bhr, io.github.moulberry.notenoughupdates.options.separatesections.ItemOverlays cfg) {
+		if (!onPrivateIsland() || !cfg.enableZapperOverlay || bhr == null) {
+			zapperBlocks.clear();
+			return;
+		}
+		var level = mc.level;
+		zapperBlocks.clear();
+		LinkedList<BlockPos> returnable = new LinkedList<>();
+		BlockPos pos = bhr.getBlockPos();
+		BlockState first = level.getBlockState(pos);
+		Block block = first.getBlock();
+		Block aboveBlock = level.getBlockState(pos.above()).getBlock();
+		if (!CROPS.contains(aboveBlock) && !CROPS.contains(block) && block != Blocks.FARMLAND
+			&& !(block instanceof EntityBlock) && first.getDestroySpeed(level, pos) >= 0) {
+			for (int i = 0; i < 164; i++) {
+				zapperBlocks.add(pos);
+				returnable.remove(pos);
+				List<BlockPos> available = new ArrayList<>();
+				for (BlockPos off : ZAPPER_OFFSETS) {
+					BlockPos np = pos.offset(off);
+					if (zapperBlocks.contains(np)) continue;
+					if (level.getBlockState(np).getBlock() == block && !CROPS.contains(level.getBlockState(np.above()).getBlock())) {
+						available.add(np);
+					}
+				}
+				if (available.size() >= 2) {
+					returnable.add(pos);
+					pos = available.get(0);
+				} else if (available.size() == 1) {
+					pos = available.get(0);
+				} else if (returnable.isEmpty()) {
+					break;
+				} else {
+					i--;
+					pos = returnable.getLast();
+				}
+			}
+		}
+		for (BlockPos p : zapperBlocks) fill(boxOf(mc, p).inflate(0.001), cfg.zapperOverlayColour, false);
+	}
+
+	/** Texte « Can't TP » sous le viseur. */
+	public void renderHud(GuiGraphicsExtractor g) {
+		var cfg = NotEnoughUpdates.INSTANCE.config.itemOverlays;
+		if (!usingEtherwarp || denyTpReason == null || !cfg.enableEtherwarpHelperOverlay || cfg.hideEtherwarpFailText) return;
+		var mc = Minecraft.getInstance();
+		int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+		String text = "Can't TP: " + denyTpReason;
+		g.text(mc.font, text, w / 2 - mc.font.width(text) / 2, h / 2 + 10, 0xFFFF5555, true);
+	}
+}

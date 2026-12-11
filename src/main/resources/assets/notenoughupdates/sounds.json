@@ -1,0 +1,110 @@
+{
+  "mithril.break": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "mithrilbreak",
+        "stream": false
+      }
+    ]
+  },
+  "gemstonetopaz.break": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "gemstonetopazbreak",
+        "stream": false
+      }
+    ]
+  },
+  "gemstoneruby.break": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "gemstonerubybreak",
+        "stream": false
+      }
+    ]
+  },
+  "gemstoneamber.break": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "gemstoneamberbreak",
+        "stream": false
+      }
+    ]
+  },
+  "gemstoneamethyst.break": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "gemstoneamethystbreak",
+        "stream": false
+      }
+    ]
+  },
+  "gemstonesapphire.break": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "gemstonesapphirebreak",
+        "stream": false
+      }
+    ]
+  },
+  "gemstonejade.break": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "gemstonejadebreak",
+        "stream": false
+      }
+    ]
+  },
+  "gemstonejasper.break": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "gemstonejasperbreak",
+        "stream": false
+      }
+    ]
+  },
+  "titanium.break": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "titaniumbreak",
+        "stream": false
+      }
+    ]
+  },
+  "calendar_notif_jingle": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "jingle",
+        "stream": false
+      }
+    ]
+  },
+  "calendar_notif_in": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "in",
+        "stream": false
+      }
+    ]
+  },
+  "calendar_notif_out": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "out",
+        "stream": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,313 @@
+package org.neu.unofficial;
+
+import io.github.moulberry.notenoughupdates.NEUOverlay;
+import io.github.moulberry.notenoughupdates.NotEnoughUpdates;
+import io.github.moulberry.notenoughupdates.compat.Keyboard;
+import io.github.moulberry.notenoughupdates.compat.Mouse;
+import io.github.moulberry.notenoughupdates.util.Utils;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+
+/**
+ * Remplace RenderListener (Forge) : relie NEUOverlay aux ecrans de conteneur (inventaire, coffres...) via l'API d'ecrans
+ * de Fabric. Reprend la logique hoverInv / focusInv de l'original.
+ * TODO(skyblock) : l'original n'affiche l'overlay que sur SkyBlock (isOnSkyblock) ; il est ici actif partout pour les tests.
+ */
+public final class NeuOverlayEvents {
+	private NeuOverlayEvents() {}
+
+	private static int savedLeft, savedTop;
+	private static boolean hidden = false;
+	private static boolean hoverInv = false;
+	private static boolean focusInv = false;
+	private static Screen lastScreen = null;
+
+	public static void register() {
+		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+			if (screen instanceof net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen sign) {
+				setupSearchSign(sign);
+				return;
+			}
+			if (screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen cs) {
+				io.github.moulberry.notenoughupdates.util.Utils.lastOpenChestName = cs.getTitle().getString();
+				io.github.moulberry.notenoughupdates.miscfeatures.EnchantingSolvers.onGuiOpen(screen);
+			}
+			if (!(screen instanceof AbstractContainerScreen<?> container)) return;
+			// Cree a la premiere ouverture : la fenetre n'existe pas encore pendant l'initialisation du mod.
+			if (NotEnoughUpdates.INSTANCE.overlay == null) {
+				NotEnoughUpdates.INSTANCE.overlay = new NEUOverlay(NotEnoughUpdates.INSTANCE.manager);
+			}
+			NEUOverlay overlay = NotEnoughUpdates.INSTANCE.overlay;
+			if (lastScreen != screen) {
+				if (!(lastScreen instanceof AbstractContainerScreen)) overlay.reset();
+				lastScreen = screen;
+			}
+			ScreenEvents.remove(screen).register(s -> {
+				if (lastScreen == s) lastScreen = null;
+				setTextInput(false);
+			});
+
+			ScreenEvents.afterExtract(screen).register((s, g, mx, my, dt) -> {
+				io.github.moulberry.notenoughupdates.miscfeatures.EnchantingSolvers.render(container, g);
+				io.github.moulberry.notenoughupdates.miscfeatures.AuctionSortModeWarning.render(container, g);
+				io.github.moulberry.notenoughupdates.miscfeatures.AuctionProfit.render(container, g);
+				io.github.moulberry.notenoughupdates.miscfeatures.DungeonNpcProfitOverlay.render(container, g, mx, my);
+				io.github.moulberry.notenoughupdates.miscfeatures.AbiphoneFavourites.render(container, g);
+				io.github.moulberry.notenoughupdates.miscfeatures.PresetWarning.render(g);
+				io.github.moulberry.notenoughupdates.miscfeatures.AuctionBINWarning.render(g, mx, my);
+			});
+			ScreenEvents.afterExtract(screen).register((s, g, mx, my, dt) -> {
+				var calendar = io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance();
+				if (calendarActive(container)) {
+					g.fill(container.leftPos - 2, container.topPos - 2, container.leftPos + container.imageWidth + 2,
+						container.topPos + container.imageHeight + 2, 0xFF141414);
+					Mouse.setPosition(mx, my);
+					Utils.beginFrame(g);
+					g.nextStratum();
+					calendar.renderScreen(mx, my);
+					return;
+				}
+				if (storageActive(container)) {
+					g.fill(container.leftPos - 2, container.topPos - 2, container.leftPos + container.imageWidth + 2,
+						container.topPos + container.imageHeight + 2, 0xFF141414);
+					Mouse.setPosition(mx, my);
+					Utils.beginFrame(g);
+					io.github.moulberry.notenoughupdates.miscgui.StorageOverlay.getInstance().render();
+					return;
+				}
+				if (!NotEnoughUpdates.INSTANCE.isOnSkyblock()) { setTextInput(false); return; }
+				Mouse.setPosition(mx, my);
+				Utils.beginFrame(g);
+				calendar.onScreenBackground();
+				calendar.onScreenPost();
+				io.github.moulberry.notenoughupdates.overlays.EquipmentOverlay.INSTANCE.render(container, mx, my);
+				io.github.moulberry.notenoughupdates.miscfeatures.SlotLocking.getInstance().render(container, mx, my);
+				updateFocus(container, overlay, mx, my);
+				overlay.render(hoverInv && focusInv);
+				if (NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard()) {
+					io.github.moulberry.notenoughupdates.miscgui.InventoryButtonsHandler.render(container, mx, my);
+				}
+				syncTextInput(overlay);
+			});
+
+			ScreenMouseEvents.allowMouseClick(screen).register((s, e) -> {
+				if (io.github.moulberry.notenoughupdates.miscfeatures.PresetWarning.mouseClick(e.x(), e.y())) return false;
+				if (io.github.moulberry.notenoughupdates.miscfeatures.AuctionBINWarning.mouseClick(e.x(), e.y())) return false;
+				if (NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard() && io.github.moulberry.notenoughupdates.overlays.EquipmentOverlay.INSTANCE.click(e.x(), e.y(), container)) return false;
+				if (calendarActive(container)) {
+					Mouse.setPosition(e.x(), e.y());
+					Mouse.setButtonEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.button(e), true);
+					io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance().onMouse();
+					return false;
+				}
+				if (NotEnoughUpdates.INSTANCE.isOnSkyblock() && container.hoveredSlot != null) {
+					int btn = io.github.moulberry.notenoughupdates.compat.InputCompat.button(e);
+					var hs = container.hoveredSlot;
+					if (io.github.moulberry.notenoughupdates.miscfeatures.AntiCoopAdd.onSlotClick(hs)) return false;
+					if (io.github.moulberry.notenoughupdates.overlays.AuctionSearchOverlay.onSlotClick(hs, btn)
+						|| io.github.moulberry.notenoughupdates.overlays.BazaarSearchOverlay.onSlotClick(hs, btn)
+						|| io.github.moulberry.notenoughupdates.overlays.RecipeSearchOverlay.onSlotClick(hs, btn)) return false;
+				}
+				if (storageActive(container)) return storageMouse(e.x(), e.y(), io.github.moulberry.notenoughupdates.compat.InputCompat.button(e), true, 0);
+				if (!NotEnoughUpdates.INSTANCE.isOnSkyblock()) return true;
+				if (NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard() &&
+					io.github.moulberry.notenoughupdates.miscgui.InventoryButtonsHandler.mouseClick(container, e.x(), e.y(), true)) {
+					return false;
+				}
+				Mouse.setPosition(e.x(), e.y());
+				Mouse.setButtonEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.button(e), true);
+				updateFocus(container, overlay, e.x(), e.y());
+				if (!(hoverInv && focusInv)) {
+					return !overlay.mouseInput();
+				}
+				overlay.mouseInputInv();
+				return true;
+			});
+
+			ScreenMouseEvents.allowMouseRelease(screen).register((s, e) -> {
+				if (calendarActive(container)) return false;
+				if (storageActive(container)) return storageMouse(e.x(), e.y(), io.github.moulberry.notenoughupdates.compat.InputCompat.button(e), false, 0);
+				if (!NotEnoughUpdates.INSTANCE.isOnSkyblock()) return true;
+				if (NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard() &&
+					io.github.moulberry.notenoughupdates.miscgui.InventoryButtonsHandler.mouseClick(container, e.x(), e.y(), false)) {
+					return false;
+				}
+				Mouse.setPosition(e.x(), e.y());
+				Mouse.setButtonEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.button(e), false);
+				updateFocus(container, overlay, e.x(), e.y());
+				if (!(hoverInv && focusInv)) {
+					return !overlay.mouseInput();
+				}
+				return true;
+			});
+
+			ScreenMouseEvents.allowMouseScroll(screen).register((s, mx, my, sx, sy) -> {
+				if (calendarActive(container)) return false;
+				if (storageActive(container)) return storageMouse(mx, my, -1, false, sy);
+				if (!NotEnoughUpdates.INSTANCE.isOnSkyblock()) return true;
+				Mouse.setPosition(mx, my);
+				Mouse.setButtonEvent(-1, false);
+				Mouse.setScroll(sy);
+				updateFocus(container, overlay, mx, my);
+				if (!(hoverInv && focusInv)) {
+					return !overlay.mouseInput();
+				}
+				return true;
+			});
+
+			ScreenKeyboardEvents.allowKeyPress(screen).register((s, e) -> {
+				if (io.github.moulberry.notenoughupdates.miscfeatures.PresetWarning.key(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e))) return false;
+				if (io.github.moulberry.notenoughupdates.miscfeatures.AuctionBINWarning.key(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e))) return false;
+				if (calendarActive(container)) {
+					Keyboard.setEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e), (char) 0, true);
+					return !io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance().onKeyboard();
+				}
+				if (storageActive(container)) {
+					Keyboard.setEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e), (char) 0, true);
+					return !io.github.moulberry.notenoughupdates.miscgui.StorageOverlay.getInstance().keyboardInput();
+				}
+				if (!NotEnoughUpdates.INSTANCE.isOnSkyblock()) return true;
+				{
+					int k = io.github.moulberry.notenoughupdates.compat.InputCompat.key(e);
+					boolean repeat = Keyboard.isKeyDown(k);
+					Keyboard.setEvent(k, (char) 0, true);
+					io.github.moulberry.notenoughupdates.miscfeatures.SlotLocking.getInstance().keyboardInput(container, true, k, repeat);
+				}
+				Keyboard.setEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e), (char) 0, true);
+				return !overlay.keyboardInput(focusInv);
+			});
+
+			ScreenKeyboardEvents.allowKeyRelease(screen).register((s, e) -> {
+				if (storageActive(container)) {
+					Keyboard.setEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e), (char) 0, false);
+					return true;
+				}
+				if (!NotEnoughUpdates.INSTANCE.isOnSkyblock()) return true;
+				Keyboard.setEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e), (char) 0, false);
+				io.github.moulberry.notenoughupdates.miscfeatures.SlotLocking.getInstance().keyboardInput(container, false, io.github.moulberry.notenoughupdates.compat.InputCompat.key(e), false);
+				return true;
+			});
+
+			ScreenKeyboardEvents.allowCharType(screen).register((s, e) -> {
+				if (storageActive(container)) {
+					if (e.codepoint() > 0xFFFF) return true;
+					Keyboard.setEvent(0, (char) e.codepoint(), true);
+					return !io.github.moulberry.notenoughupdates.miscgui.StorageOverlay.getInstance().keyboardInput();
+				}
+				if (!NotEnoughUpdates.INSTANCE.isOnSkyblock()) return true;
+				if (e.codepoint() > 0xFFFF) return true;
+				return !overlay.charTyped((char) e.codepoint());
+			});
+		});
+	}
+
+	private static void setupSearchSign(net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen sign) {
+		io.github.moulberry.notenoughupdates.overlays.SearchOverlayScreen overlay = null;
+		if (io.github.moulberry.notenoughupdates.overlays.AuctionSearchOverlay.isinAhSign(sign))
+			overlay = new io.github.moulberry.notenoughupdates.overlays.AuctionSearchOverlay();
+		else if (io.github.moulberry.notenoughupdates.overlays.BazaarSearchOverlay.isinBzSign(sign))
+			overlay = new io.github.moulberry.notenoughupdates.overlays.BazaarSearchOverlay();
+		if (overlay == null) return;
+		final var ov = overlay.bindToSign(sign);
+		SearchBridge.bindSign(sign);
+		SearchBridge.activate(ov);
+		ScreenEvents.remove(sign).register(s -> {
+			SearchBridge.unbindSign(sign);
+			SearchBridge.deactivate(ov);
+		});
+		ScreenEvents.afterExtract(sign).register((s, g, mx, my, dt) -> SearchBridge.render(ov, g, mx, my));
+		ScreenMouseEvents.allowMouseClick(sign).register((s, e) -> {
+			SearchBridge.mouse(ov, e.x(), e.y(), io.github.moulberry.notenoughupdates.compat.InputCompat.button(e), true);
+			return false;
+		});
+		ScreenMouseEvents.allowMouseRelease(sign).register((s, e) -> {
+			SearchBridge.mouse(ov, e.x(), e.y(), io.github.moulberry.notenoughupdates.compat.InputCompat.button(e), false);
+			return false;
+		});
+		ScreenKeyboardEvents.allowKeyPress(sign).register((s, e) -> {
+			SearchBridge.key(ov, io.github.moulberry.notenoughupdates.compat.InputCompat.key(e));
+			return false;
+		});
+		ScreenKeyboardEvents.allowCharType(sign).register((s, e) -> {
+			SearchBridge.chr(ov, e.codepoint());
+			return false;
+		});
+	}
+
+	private static boolean calendarActive(AbstractContainerScreen<?> screen) {
+		return screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen &&
+			io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance().isScreenActive();
+	}
+
+	private static boolean storageActive(AbstractContainerScreen<?> screen) {
+		return screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen cs &&
+			NotEnoughUpdates.INSTANCE.isOnSkyblock() &&
+			io.github.moulberry.notenoughupdates.miscfeatures.StorageManager.getInstance()
+				.shouldRenderStorageOverlay(io.github.moulberry.notenoughupdates.util.Utils.cleanColour(cs.getTitle().getString()));
+	}
+
+	/** Retourne vrai si l evenement doit continuer vers le jeu (donc faux quand l overlay l a consomme). */
+	private static boolean storageMouse(double mx, double my, int button, boolean down, double scroll) {
+		Mouse.setPosition(mx, my);
+		Mouse.setButtonEvent(button, down);
+		if (scroll != 0) Mouse.setScroll(scroll);
+		var overlay = io.github.moulberry.notenoughupdates.miscgui.StorageOverlay.getInstance();
+		if (overlay.mouseInput((int) mx, (int) my)) return false;
+		if (down && button >= 0 && Minecraft.getInstance().gui.screen() instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen cs) {
+			for (var slot : cs.getMenu().slots) {
+				var cir = new io.github.moulberry.notenoughupdates.compat.CallbackInfoReturnable<Boolean>();
+				overlay.overrideIsMouseOverSlot(slot, (int) mx, (int) my, cir);
+				if (Boolean.TRUE.equals(cir.getReturnValue())) {
+					boolean shift = Keyboard.isKeyDown(340) || Keyboard.isKeyDown(344);
+					Minecraft mc = Minecraft.getInstance();
+					mc.gameMode.handleContainerInput(cs.getMenu().containerId, slot.index, button,
+						shift ? net.minecraft.world.inventory.ContainerInput.QUICK_MOVE : net.minecraft.world.inventory.ContainerInput.PICKUP, mc.player);
+					return false;
+				}
+			}
+		}
+		return false;
+	}
+
+	private static final Object TEXT_INPUT_OWNER = new Object();
+	private static boolean textInputOn = false;
+
+	/** Depuis 26.2, Minecraft ne transmet les caracteres tapes que si un champ de saisie a demande le texte : on le fait pour la barre de recherche. */
+	private static void syncTextInput(NEUOverlay overlay) {
+		setTextInput(NEUOverlay.searchBarHasFocus);
+	}
+
+	private static void setTextInput(boolean on) {
+		if (on == textInputOn) return;
+		textInputOn = on;
+		// Les signatures different entre 26.2 (sans argument) et 26.3 (avec un « proprietaire ») : reflexion.
+		Object manager = Minecraft.getInstance().textInputManager();
+		String name = on ? "startTextInput" : "stopTextInput";
+		try {
+			try {
+				manager.getClass().getMethod(name, Object.class).invoke(manager, TEXT_INPUT_OWNER);
+			} catch (NoSuchMethodException e) {
+				manager.getClass().getMethod(name).invoke(manager);
+			}
+		} catch (ReflectiveOperationException e) {
+			NotEnoughUpdates.LOGGER.warn("Saisie de texte indisponible", e);
+		}
+	}
+
+	/** Calcule hoverInv (souris au-dessus de l'inventaire) et focusInv (les entrees vont a l'inventaire, pas aux panneaux). */
+	private static void updateFocus(AbstractContainerScreen<?> screen, NEUOverlay overlay, double mx, double my) {
+		int width = Minecraft.getInstance().getWindow().getGuiScaledWidth();
+		boolean hoverPane = mx < width * overlay.getInfoPaneOffsetFactor() || mx > width * overlay.getItemPaneOffsetFactor();
+		hoverInv = mx > screen.leftPos && mx < screen.leftPos + screen.imageWidth && my > screen.topPos &&
+			my < screen.topPos + screen.imageHeight;
+		if (hoverPane) {
+			if (!hoverInv) focusInv = false;
+		} else {
+			focusInv = true;
+		}
+	}
+}

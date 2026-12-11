@@ -1,0 +1,13 @@
+{
+	"key.neuunofficial.open": "Open item list",
+	"key.category.neuunofficial.main": "NotEnoughUpdates",
+	"key.neuunofficial.add_item_to_inventory_creative_only_": "Add item to inventory (Creative-only)",
+	"key.neuunofficial.set_item_as_favourite": "Set item as favourite",
+	"key.neuunofficial.show_usages_for_item": "Show usages for item",
+	"key.neuunofficial.show_recipe_for_item": "Show recipe for item",
+	"key.neuunofficial.show_previous_recipe": "Show previous recipe",
+	"key.neuunofficial.show_next_recipe": "Show next recipe",
+	"key.neuunofficial.toggle_neu_overlay": "Toggle NEU overlay",
+	"key.neuunofficial.close_neu_panes": "Close NEU panes",
+	"key.neuunofficial.select_item": "Select Item"
+}

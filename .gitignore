@@ -1,0 +1,9 @@
+.gradle/
+.kotlin/
+build/
+run/
+*.jks
+*.key
+*.log
+.idea/
+.vscode/
