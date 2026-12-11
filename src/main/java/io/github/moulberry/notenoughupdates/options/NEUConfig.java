@@ -703,26 +703,7 @@ public class NEUConfig extends Config {
 
 	public static List<InventoryButton> createDefaultInventoryButtons() {
 		return new ArrayList<InventoryButton>() {{
-			//Below crafting
-			add(new InventoryButton(87, 63, null, true, false, false, 0, ""));
-			add(new InventoryButton(87 + 21, 63, null, true, false, false, 0, ""));
-			add(new InventoryButton(87 + 21 * 2, 63, null, true, false, false, 0, ""));
-			add(new InventoryButton(87 + 21 * 3, 63, null, true, false, false, 0, ""));
-
-			//Above crafting
-			add(new InventoryButton(87, 5, null, true, false, false, 0, ""));
-			add(new InventoryButton(87 + 21, 5, null, true, false, false, 0, ""));
-			add(new InventoryButton(87 + 21 * 2, 5, null, true, false, false, 0, ""));
-			add(new InventoryButton(87 + 21 * 3, 5, null, true, false, false, 0, ""));
-
-			//Crafting square
-			add(new InventoryButton(87, 25, null, true, false, false, 0, ""));
-			add(new InventoryButton(87 + 18, 25, null, true, false, false, 0, ""));
-			add(new InventoryButton(87, 25 + 18, null, true, false, false, 0, ""));
-			add(new InventoryButton(87 + 18, 25 + 18, null, true, false, false, 0, ""));
-
-			//Crafting result
-			add(new InventoryButton(143, 35, null, true, false, false, 0, ""));
+			// Les boutons sous/sur/dans la grille de craft et la sortie (disposition 1.8) sont retires : la disposition 26.x est differente.
 
 			//Player menu area
 			add(new InventoryButton(60, 8, null, true, false, false, 0, ""));

@@ -185,6 +185,7 @@ public class GuiInvButtonEditor extends Screen {
 	public GuiInvButtonEditor() {
 		super(net.minecraft.network.chat.Component.literal("NEU Button Editor"));
 		org.neu.unofficial.util.PackTheme.reset();
+		removeLegacyCraftButtons();
 		reloadExtraIcons();
 		reloadPresets();
 	}
@@ -304,6 +305,14 @@ public class GuiInvButtonEditor extends Screen {
 				.getItemInformation()
 				.get(icon));
 		}
+	}
+
+	/** Retire les emplacements vides autour de la grille de craft 1.8 (sous, sur, dans le craft, sortie). */
+	private static void removeLegacyCraftButtons() {
+		NotEnoughUpdates.INSTANCE.config.hidden.inventoryButtons.removeIf(b -> !b.isActive() && !b.anchorRight && !b.anchorBottom
+			&& ((b.y == 63 || b.y == 5) && (b.x == 87 || b.x == 108 || b.x == 129 || b.x == 150)
+			|| (b.y == 25 || b.y == 43) && (b.x == 87 || b.x == 105)
+			|| b.x == 143 && b.y == 35));
 	}
 
 	/** L'ancienne texture inventory.png a disparu en 26.x : on redessine le fond de l'inventaire a la main. */
