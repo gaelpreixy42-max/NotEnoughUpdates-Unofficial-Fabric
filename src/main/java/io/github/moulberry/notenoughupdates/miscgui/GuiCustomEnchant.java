@@ -63,7 +63,7 @@ import java.util.regex.Pattern;
 
 /**
  * Interface de la table d'enchantement de SkyBlock (port de GuiCustomEnchant). Chaque clic de l'utilisateur envoie un seul
- * clic (molette) sur l'emplacement correspondant du menu du serveur.
+ * clic (gauche) sur l'emplacement correspondant du menu du serveur.
  */
 public class GuiCustomEnchant {
 	private static final GuiCustomEnchant INSTANCE = new GuiCustomEnchant();
@@ -165,6 +165,7 @@ public class GuiCustomEnchant {
 	private final LerpingFloat arrowAmount = new LerpingFloat(0, 100);
 	private long cancelButtonAnimTime = 0, confirmButtonAnimTime = 0;
 	private int tickCounter = 0;
+	private long lastActive = 0;
 
 	public static GuiCustomEnchant getInstance() {
 		return INSTANCE;
@@ -178,9 +179,15 @@ public class GuiCustomEnchant {
 			&& Utils.cleanColour(container.getTitle().getString()).startsWith("Enchant Item")
 			&& container.getMenu().slots.size() >= 54 + 36
 			&& !container.getMenu().getSlot(50).getItem().is(Items.EXPERIENCE_BOTTLE);
-		if (active && screen != container) {
-			reset();
-			screen = container;
+		if (active) {
+			// Le choix du niveau ouvre une nouvelle fenetre : l'etat (objet a enchanter...) doit la suivre, comme dans
+			// l'original. On ne repart de zero que si la table n'etait plus affichee.
+			long now = System.currentTimeMillis();
+			if (screen != container) {
+				if (now - lastActive > 500) reset();
+				screen = container;
+			}
+			lastActive = now;
 		}
 		return active;
 	}

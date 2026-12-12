@@ -160,7 +160,6 @@ public final class NeuOverlayEvents {
 			});
 
 			ScreenEvents.afterTick(screen).register(s -> {
-				traceEnchantMenu(container);
 				if (hexActive(container)) io.github.moulberry.notenoughupdates.miscgui.hex.GuiCustomHex.getInstance().tick(title(container));
 				if (enchantActive(container)) io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance().tick();
 			});
@@ -364,29 +363,7 @@ public final class NeuOverlayEvents {
 		});
 	}
 
-private static String lastMenuTrace = "";
-
-/** Provisoire : note dans le journal le contenu des menus « Enchant Item », pour connaitre leur disposition actuelle. */
-private static void traceEnchantMenu(AbstractContainerScreen<?> screen) {
-	String name = title(screen);
-	if (!name.startsWith("Enchant Item") || !NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard()) return;
-	StringBuilder out = new StringBuilder(name);
-	var slots = screen.getMenu().slots;
-	for (int i = 0; i < slots.size() - 36; i++) {
-		var stack = slots.get(i).getItem();
-		if (stack.isEmpty()) continue;
-		String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-		if (id.equals("black_stained_glass_pane")) continue;
-		out.append("\n  ").append(i).append(' ').append(id).append(" | ").append(Utils.cleanColour(stack.getHoverName().getString()));
-		var lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
-		if (lore != null) for (var line : lore.lines()) out.append(" / ").append(Utils.cleanColour(line.getString()));
-	}
-	if (out.toString().equals(lastMenuTrace)) return;
-	lastMenuTrace = out.toString();
-	NotEnoughUpdates.LOGGER.info("[NEU-MENU] {}", lastMenuTrace);
-}
-
-private static boolean calendarActive(AbstractContainerScreen<?> screen) {
+	private static boolean calendarActive(AbstractContainerScreen<?> screen) {
 		return screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen &&
 			io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance().isScreenActive();
 	}
