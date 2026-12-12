@@ -59,6 +59,11 @@ public class AuctionProfit {
 		return tryParse(s.split("coins")[0]);
 	}
 
+	/** Le panneau est-il affiche a droite de l'inventaire ? */
+	public static boolean isRendering() {
+		return inAuctionPage();
+	}
+
 	public static void render(AbstractContainerScreen<?> screen, GuiGraphicsExtractor g) {
 		if (!inAuctionPage()) return;
 		double coinsToCollect = 0, coinsIfAllSold = 0;

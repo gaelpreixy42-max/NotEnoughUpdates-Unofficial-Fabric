@@ -80,6 +80,13 @@ public final class InventoryButtonsHandler {
 			(cfg.inventoryButtons.hideInDungeonMenus && isInDungeonMenu(gui.getTitle().getString()))) {
 			return;
 		}
+		// une autre fenetre NEU est ouverte a cote de l'inventaire : pas de boutons (ni rendu, ni clic)
+		var overlay = NotEnoughUpdates.INSTANCE.overlay;
+		if (io.github.moulberry.notenoughupdates.miscfeatures.AuctionProfit.isRendering()
+			|| io.github.moulberry.notenoughupdates.miscfeatures.DungeonNpcProfitOverlay.isRendering()
+			|| (overlay != null && overlay.getActiveInfoPane() != null)) {
+			return;
+		}
 		List<NEUConfig.InventoryButton> buttons = new ArrayList<>(cfg.hidden.inventoryButtons);
 		for (NEUConfig.InventoryButton button : buttons) {
 			if (!button.isActive()) continue;
