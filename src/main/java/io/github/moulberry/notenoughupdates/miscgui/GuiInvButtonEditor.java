@@ -316,23 +316,9 @@ public class GuiInvButtonEditor extends Screen {
 	}
 
 	/** L'ancienne texture inventory.png a disparu en 26.x : on redessine le fond de l'inventaire a la main. */
-	private boolean handledPress = false, lastDown = false;
-	private int diagCount = 0;
-
-	/** Journal des evenements recus (limite) : permet de voir si un autre mod les intercepte. */
-	private void diag(String s) {
-		if (diagCount++ < 40) System.err.println("[NEU-Editor] " + s);
-	}
-
-	/** Secours : si un autre mod avale le clic avant l'ecran, on le detecte par l'etat du bouton. */
-	private void pollFallbackClick(int mouseX, int mouseY) {
-		boolean down = Minecraft.getInstance().mouseHandler.isLeftPressed();
-		if (down && !lastDown && !handledPress) {
-			diag("clic recupere par sondage " + mouseX + "," + mouseY);
-			clicked(mouseX, mouseY, 0);
-		}
-		if (!down) handledPress = false;
-		lastDown = down;
+	/** Un bouton sans commande, sans icone et au fond par defaut redevient un emplacement « + ». */
+	private static boolean isCreated(NEUConfig.InventoryButton b) {
+		return !b.command.replace("/", "").trim().isEmpty() || (b.icon != null && !b.icon.trim().isEmpty()) || b.backgroundIndex != 0;
 	}
 
 	private void drawInventoryBackground(int x, int y) {
@@ -363,7 +349,7 @@ public class GuiInvButtonEditor extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTicks) {
 		Utils.beginFrame(g);
 		g.fill(0, 0, width, height, 0xC0101010);
-		pollFallbackClick(mouseX, mouseY);
+		org.neu.unofficial.NeuOverlayEvents.setTextInput(editingButton != null);
 
 		guiLeft = width / 2 - xSize / 2;
 		guiTop = height / 2 - ySize / 2;
@@ -394,7 +380,8 @@ public class GuiInvButtonEditor extends Screen {
 				}
 			}
 
-			if (button.isActive()) {
+			boolean created = button == editingButton || isCreated(button);
+			if (created) {
 				GlStateManager.color(1, 1, 1, 1f);
 			} else {
 				GlStateManager.color(1, 1, 1, 0.5f);
@@ -413,7 +400,7 @@ public class GuiInvButtonEditor extends Screen {
 				1
 			);
 
-			if (button.isActive()) {
+			if (created) {
 				if (button.icon != null && !button.icon.trim().isEmpty()) {
 					GlStateManager.enableDepth();
 
@@ -730,8 +717,6 @@ public class GuiInvButtonEditor extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		handledPress = true;
-		diag("souris " + (int) event.x() + "," + (int) event.y() + " bouton=" + event.button() + " popup=" + (editingButton != null));
 		clicked((int) event.x(), (int) event.y(), io.github.moulberry.notenoughupdates.compat.InputCompat.button(event));
 		return true;
 	}
@@ -830,7 +815,13 @@ public class GuiInvButtonEditor extends Screen {
 
 			if (mouseX >= x && mouseY >= y &&
 				mouseX <= x + 18 && mouseY <= y + 18) {
-				if (editingButton == button) {
+				if (mouseButton == 1) {
+					// clic droit : supprime le bouton
+					button.command = "";
+					button.icon = null;
+					button.backgroundIndex = 0;
+					editingButton = null;
+				} else if (editingButton == button) {
 					editingButton = null;
 				} else {
 					editingButton = button;
@@ -927,7 +918,6 @@ public class GuiInvButtonEditor extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		diag("touche " + event.key());
 		int key = io.github.moulberry.notenoughupdates.compat.InputCompat.key(event);
 		if (key == 256) {
 			onClose();
@@ -939,7 +929,6 @@ public class GuiInvButtonEditor extends Screen {
 
 	@Override
 	public boolean charTyped(CharacterEvent event) {
-		diag("char " + event.codepoint());
 		if (event.codepoint() <= 0xFFFF) typed((char) event.codepoint(), 0);
 		return true;
 	}
@@ -965,6 +954,7 @@ public class GuiInvButtonEditor extends Screen {
 
 	@Override
 	public void removed() {
+		org.neu.unofficial.NeuOverlayEvents.setTextInput(false);
 		NotEnoughUpdates.INSTANCE.saveConfig();
 	}
 

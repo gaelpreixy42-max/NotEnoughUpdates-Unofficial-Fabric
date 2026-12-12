@@ -48,6 +48,16 @@ public final class NeuOverlayEvents {
 
 	public static void register() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+			// ecrans NEU avec champs de texte : sans cela aucun caractere tape ne leur parvient
+			if (screen instanceof io.github.moulberry.notenoughupdates.miscgui.GuiEnchantColour
+				|| screen instanceof io.github.moulberry.notenoughupdates.miscgui.GuiNavigation
+				|| screen instanceof io.github.moulberry.notenoughupdates.miscgui.itemcustomization.GuiItemCustomize
+				|| screen instanceof io.github.moulberry.notenoughupdates.profileviewer.GuiProfileViewer) {
+				setTextInput(false);
+				setTextInput(true);
+				ScreenEvents.remove(screen).register(s -> setTextInput(false));
+				return;
+			}
 			if (screen instanceof net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen sign) {
 				setupSearchSign(sign);
 				return;
@@ -301,7 +311,7 @@ public final class NeuOverlayEvents {
 		setTextInput(NEUOverlay.searchBarHasFocus);
 	}
 
-	private static void setTextInput(boolean on) {
+	public static void setTextInput(boolean on) {
 		if (on == textInputOn) return;
 		textInputOn = on;
 		// Les signatures different entre 26.2 (sans argument) et 26.3 (avec un « proprietaire ») : reflexion.
