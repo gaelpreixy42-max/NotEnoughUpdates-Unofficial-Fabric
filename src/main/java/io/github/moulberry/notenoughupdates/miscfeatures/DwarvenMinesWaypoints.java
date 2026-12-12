@@ -46,8 +46,8 @@ import java.util.regex.Pattern;
 
 /**
  * Port de DwarvenMinesWaypoints : points de repere des Dwarven Mines (lieux de commissions, emissaires,
- * Powder Ghast, Fallen Star). Dessines avec les gizmos du jeu. Pas porte : masquage des noms des
- * emissaires lointains (necessite un hook de rendu d'entite).
+ * Powder Ghast, Fallen Star). Dessines avec les gizmos du jeu. Masque aussi le nom des emissaires
+ * lointains (EmissaryNameMixin).
  */
 public class DwarvenMinesWaypoints {
 	public static final DwarvenMinesWaypoints INSTANCE = new DwarvenMinesWaypoints();
@@ -109,6 +109,21 @@ public class DwarvenMinesWaypoints {
 	private long dynamicMillis = 0;
 	private String dynamicLocation = null;
 	private String dynamicName = null;
+
+	/** Emissaires dont le point de repere est affiche a cette image : leur nom en jeu est masque. */
+	private final java.util.Set<Emissary> shown = java.util.EnumSet.noneOf(Emissary.class);
+
+	/** Nom ou « CLICK » d'un emissaire remplace par son point de repere ? Comme l'original, avec « toujours » ou une commission finie. */
+	public boolean hidesName(net.minecraft.world.entity.Entity stand) {
+		if (shown.isEmpty()) return false;
+		String name = Utils.cleanColour(stand.getName().getString());
+		for (Emissary e : shown) {
+			if (!name.equals(e.name) && !name.equals("CLICK")) continue;
+			double dX = e.loc.x + 0.5 - stand.getX(), dZ = e.loc.z + 0.5 - stand.getZ();
+			if (dX * dX + dZ * dZ < 3 * 3 && Math.abs(e.loc.y - stand.getY()) < 5) return true;
+		}
+		return false;
+	}
 
 	public static void register() {
 		LevelRenderEvents.BEFORE_GIZMOS.register(INSTANCE::render);
@@ -181,6 +196,7 @@ public class DwarvenMinesWaypoints {
 	}
 
 	private void render(LevelRenderContext context) {
+		shown.clear();
 		String sb = SBInfo.getInstance().getLocation();
 		if (sb == null || !sb.equals("mining_3")) return;
 		Minecraft mc = Minecraft.getInstance();
@@ -233,6 +249,7 @@ public class DwarvenMinesWaypoints {
 			double dZ = e.loc.z + 0.5 - mc.player.getZ();
 			if (dX * dX + dY * dY + dZ * dZ >= 12 * 12) {
 				waypoint("\u00a76" + e.name, e.loc.add(0, 2, 0));
+				shown.add(e);
 			}
 		}
 	}
