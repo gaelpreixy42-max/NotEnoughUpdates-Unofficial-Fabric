@@ -152,7 +152,9 @@ public final class NeuOverlayEvents {
 				io.github.moulberry.notenoughupdates.overlays.EquipmentOverlay.INSTANCE.render(container, mx, my);
 				io.github.moulberry.notenoughupdates.miscfeatures.SlotLocking.getInstance().render(container, mx, my);
 				updateFocus(container, overlay, mx, my);
+				if (!hoverInv) io.github.moulberry.notenoughupdates.miscgui.AccessoryBagOverlay.render(container, g, mx, my);
 				overlay.render(hoverInv && focusInv);
+				if (hoverInv) io.github.moulberry.notenoughupdates.miscgui.AccessoryBagOverlay.render(container, g, mx, my);
 				if (NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard()) {
 					io.github.moulberry.notenoughupdates.miscgui.InventoryButtonsHandler.render(container, mx, my);
 				}
@@ -209,6 +211,10 @@ public final class NeuOverlayEvents {
 				if (!NotEnoughUpdates.INSTANCE.isOnSkyblock()) return true;
 				if (NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard() &&
 					io.github.moulberry.notenoughupdates.miscgui.InventoryButtonsHandler.mouseClick(container, e.x(), e.y(), true)) {
+					return false;
+				}
+				if (io.github.moulberry.notenoughupdates.miscgui.AccessoryBagOverlay.contains(container, e.x(), e.y())) {
+					io.github.moulberry.notenoughupdates.miscgui.AccessoryBagOverlay.click(container, (int) e.x(), (int) e.y(), io.github.moulberry.notenoughupdates.compat.InputCompat.button(e));
 					return false;
 				}
 				// menus ameliores : un clic sur le decor devient un clic molette, sans rien prendre sur le curseur (comme l'original)
