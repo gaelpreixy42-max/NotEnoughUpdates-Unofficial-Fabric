@@ -35,6 +35,14 @@ public class ImprovedSBMenu {
 
 	@Expose
 	@ConfigOption(
+		name = "Match Resource Pack Colours",
+		desc = "Use the menu colours of your resource pack instead of the styles below"
+	)
+	@ConfigEditorBoolean
+	public boolean matchResourcePack = true;
+
+	@Expose
+	@ConfigOption(
 		name = "Menu Background Style",
 		desc = "Change the style of the background of SkyBlock menus"
 	)

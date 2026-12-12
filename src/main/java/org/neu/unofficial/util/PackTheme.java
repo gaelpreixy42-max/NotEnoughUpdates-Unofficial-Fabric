@@ -78,7 +78,7 @@ public final class PackTheme {
 	}
 
 	/** Le pack peut changer en cours de partie : on relit la palette au plus toutes les 2 secondes. */
-	private static void refresh() {
+	public static void refresh() {
 		long now = System.currentTimeMillis();
 		if (now - lastCheck < 2000) return;
 		lastCheck = now;
@@ -88,7 +88,43 @@ public final class PackTheme {
 		lastPalette = current;
 	}
 
-	/** Vrai si le pack actif utilise un fond de menu sombre. */
+/** Vrai si le pack actif change les couleurs des menus. */
+public static boolean isCustom() {
+	int[] current = palette();
+	for (int i = 0; i < VANILLA.length; i++) if (current[i] != (0xFF000000 | VANILLA[i])) return true;
+	return false;
+}
+
+/** Remplace sur place les gris vanilla d'une image (ARGB) par ceux du pack. */
+public static void recolour(NativeImage image) {
+	int[] pack = palette();
+	for (int y = 0; y < image.getHeight(); y++) {
+		for (int x = 0; x < image.getWidth(); x++) {
+			int c = image.getPixel(x, y);
+			if ((c >>> 24) != 0xFF) continue;
+			int rgb = c & 0xFFFFFF;
+			// gris du remplissage des boutons NEU : entre la fente et le panneau
+			if (rgb == 0xB4B4B4) image.setPixel(x, y, mix(pack[1], pack[0], 0.69f));
+			else for (int i = 0; i < VANILLA.length; i++) {
+				if (rgb == VANILLA[i]) {
+					image.setPixel(x, y, pack[i]);
+					break;
+				}
+			}
+		}
+	}
+}
+
+private static int mix(int a, int b, float t) {
+	int out = 0xFF000000;
+	for (int shift = 0; shift <= 16; shift += 8) {
+		int va = (a >> shift) & 0xFF, vb = (b >> shift) & 0xFF;
+		out |= Math.round(va + (vb - va) * t) << shift;
+	}
+	return out;
+}
+
+/** Vrai si le pack actif utilise un fond de menu sombre. */
 	public static boolean isDark() {
 		int c = palette()[0];
 		return ((c >> 16) & 0xFF) + ((c >> 8) & 0xFF) + (c & 0xFF) < 3 * 0x80;

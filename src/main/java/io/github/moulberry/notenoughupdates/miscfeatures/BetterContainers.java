@@ -30,6 +30,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
+import org.neu.unofficial.util.PackTheme;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -88,10 +89,14 @@ public class BetterContainers {
 			if (!hasTexture || now - lastRenderMillis > 200) return null;
 		} else {
 			if (!anyBlank) return null;
-			String next = cfg.backgroundStyle + ":" + cfg.buttonStyle + ":" + new String(kinds);
+			PackTheme.refresh();
+			boolean pack = cfg.matchResourcePack && PackTheme.isCustom();
+			// le style « Light 1 » est dessine avec les gris vanilla : c'est lui qu'on recolore
+			int background = pack ? 3 : cfg.backgroundStyle, buttons = pack ? 3 : cfg.buttonStyle;
+			String next = background + ":" + buttons + ":" + (pack ? java.util.Arrays.hashCode(PackTheme.palette()) : 0) + ":" + new String(kinds);
 			if (!next.equals(signature) || !hasTexture) {
 				signature = next;
-				hasTexture = generate(kinds, cfg.backgroundStyle, cfg.buttonStyle);
+				hasTexture = generate(kinds, background, buttons, pack);
 				if (!hasTexture) return null;
 			}
 			lastRenderMillis = now;
@@ -145,7 +150,7 @@ public class BetterContainers {
 		}
 	}
 
-	private static boolean generate(char[] kinds, int backgroundStyle, int buttonStyle) {
+	private static boolean generate(char[] kinds, int backgroundStyle, int buttonStyle, boolean pack) {
 		textColour = 0x404040;
 		var config = Minecraft.getInstance().getResourceManager().getResource(Identifier.parse(
 			"notenoughupdates:dynamic_54/style" + Math.max(1, Math.min(10, backgroundStyle + 1)) + "/dynamic_config.json"));
@@ -161,6 +166,12 @@ public class BetterContainers {
 			 NativeImage off = read("toggle_off.png")) {
 			NativeImage base = styled(backgroundStyle, "dynamic_54.png");
 			int mult = base.getWidth() / 256;
+			if (pack) {
+				PackTheme.recolour(base);
+				PackTheme.recolour(slotImage);
+				PackTheme.recolour(buttonImage);
+				textColour = PackTheme.textColor(0x404040) & 0xFFFFFF;
+			}
 			boolean[][] slots = new boolean[9][kinds.length / 9];
 			boolean[][] buttons = new boolean[9][kinds.length / 9];
 			for (int i = 0; i < kinds.length; i++) {
