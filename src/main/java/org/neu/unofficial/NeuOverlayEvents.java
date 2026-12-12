@@ -169,6 +169,7 @@ public final class NeuOverlayEvents {
 				if (io.github.moulberry.notenoughupdates.miscfeatures.PresetWarning.mouseClick(e.x(), e.y())) return false;
 				if (io.github.moulberry.notenoughupdates.miscfeatures.AuctionBINWarning.mouseClick(e.x(), e.y())) return false;
 				if (NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard() && io.github.moulberry.notenoughupdates.overlays.EquipmentOverlay.INSTANCE.click(e.x(), e.y(), container)) return false;
+				if (io.github.moulberry.notenoughupdates.miscfeatures.WardrobeMouseButtons.onInput(container, io.github.moulberry.notenoughupdates.compat.InputCompat.button(e) - 100)) return false;
 				if (hexActive(container)) {
 					Mouse.setPosition(e.x(), e.y());
 					Mouse.setButtonEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.button(e), true);
@@ -263,6 +264,7 @@ public final class NeuOverlayEvents {
 			ScreenKeyboardEvents.allowKeyPress(screen).register((s, e) -> {
 				if (io.github.moulberry.notenoughupdates.miscfeatures.PresetWarning.key(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e))) return false;
 				if (io.github.moulberry.notenoughupdates.miscfeatures.AuctionBINWarning.key(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e))) return false;
+				if (io.github.moulberry.notenoughupdates.miscfeatures.WardrobeMouseButtons.onInput(container, io.github.moulberry.notenoughupdates.compat.InputCompat.key(e))) return false;
 				if (calendarActive(container)) {
 					Keyboard.setEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e), (char) 0, true);
 					return !io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance().onKeyboard();
