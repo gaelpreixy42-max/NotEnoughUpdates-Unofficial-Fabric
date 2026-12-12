@@ -25,6 +25,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Wardrobe keybinds, price graph (needs the external server), bazaar/auction-house tweaks, recipe tweaks
 - Mining (Dwarven overlay, HotM layout via nealisp), fishing helper, garden, dungeons (chest worth, win screen, solvers), world renderer
 - Fairy soul finder and waypoint tracking
+- Etherwarp zoom (not checked in game)
 - Dwarven Mines emissary waypoints, hiding the far-away name tags they replace (not checked in game)
 - Builder's Wand / Builder's Ruler placement preview and block count (outlines instead of ghost blocks; not checked in game)
 - Profile viewer (`/pv`) with basic, dungeons, extra, inventories, collections, pets, mining, bestiary, museum, rift, trophy fish, bingo, sacks pages
@@ -32,7 +33,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Whole configuration saved on exit, every 2 minutes, and backed up at startup
 
 ### Not ported / removed
-Museum helper, custom 1.8-style tooltip rendering, tooltip GUI scale, dungeon map, cosmetic capes (removed on purpose, person-specific content), Equipment HUD (option removed), etherwarp zoom,
+Museum helper, custom 1.8-style tooltip rendering, tooltip GUI scale, dungeon map, cosmetic capes (removed on purpose, person-specific content), Equipment HUD (option removed), 
 IQTest, wkhtmltoimage wiki renderer, tab-list task queue, developer panes,
 the original auto-updater, a few mob 3D modifiers (riding, charged, wither data, horse), GUI-scale option in the position editor,
 pronouns in the profile viewer, streamer-mode scoreboard filter.

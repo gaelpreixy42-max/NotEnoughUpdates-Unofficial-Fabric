@@ -56,7 +56,7 @@ import java.util.regex.Pattern;
 /**
  * Effets d'objets : apercu du bloc d'etherwarp, treecapitator et block zapper.
  * Teleportation adoucie (AOTE/AOTV/Leech, Hyperion, etherwarp), apercu du Builder's Wand/Ruler (BuildersPreview).
- * Non porte : zoom d'etherwarp.
+ * Zoom a l'etherwarp (EtherwarpZoomMixin, EtherwarpSensitivityMixin).
  */
 public class CustomItemEffects {
 	public static final CustomItemEffects INSTANCE = new CustomItemEffects();
@@ -96,6 +96,28 @@ public class CustomItemEffects {
 	private int smoothMillis = 0, smoothDuration = 0;
 	private long lastUse = 0, lastFrame = 0;
 
+	/** Zoom de l'etherwarp : valeurs visees (1 = aucun) et valeurs affichees, rapprochees a chaque image. */
+	private float targetFov = 1, currentFov = 1, targetSens = 1, currentSens = 1;
+	private long lastEtherwarpUse = 0, lastFovFrame = 0, lastSensFrame = 0;
+
+	public float fovMultiplier() {
+		long now = System.currentTimeMillis();
+		float ticks = Math.min(1000, now - lastFovFrame) / 50f;
+		lastFovFrame = now;
+		currentFov += (targetFov - currentFov) * Math.min(1, ticks * 0.2f);
+		if (targetFov >= 1 && currentFov > 0.999f) currentFov = 1;
+		return currentFov;
+	}
+
+	public float sensitivityMultiplier() {
+		long now = System.currentTimeMillis();
+		float ticks = Math.min(1000, now - lastSensFrame) / 50f;
+		lastSensFrame = now;
+		currentSens += (targetSens - currentSens) * Math.min(1, ticks * 0.1f);
+		if (targetSens >= 1 && currentSens > 0.999f) currentSens = 1;
+		return currentSens;
+	}
+
 	private static boolean hasShadowWarp(ItemStack held) {
 		var extra = io.github.moulberry.notenoughupdates.util.ItemUtils.extraAttributes(held);
 		return extra != null && extra.getListOrEmpty("ability_scroll").toString().contains("SHADOW_WARP_SCROLL");
@@ -107,6 +129,7 @@ public class CustomItemEffects {
 		if (mc.player == null || neu.config == null || !mc.options.getCameraType().isFirstPerson()) return;
 		String internal = neu.manager.getInternalNameForItem(held);
 		if (internal == null) return;
+		if (usingEtherwarp) lastEtherwarpUse = System.currentTimeMillis();
 		var cfg = neu.config.itemOverlays;
 		boolean aote = cfg.enableSmoothAOTE && AOTE.contains(internal);
 		boolean hyperion = cfg.enableSmoothHyperion && WITHER_BLADES.contains(internal) && hasShadowWarp(held);
@@ -229,6 +252,10 @@ public class CustomItemEffects {
 		usingEtherwarp = false;
 		etherwarpPos = null;
 		denyTpReason = null;
+		// comme l'original : si le zoom n'est pas recalcule pendant l'etherwarp, la cible precedente reste
+		float previousFov = targetFov;
+		targetFov = 1;
+		targetSens = 1;
 		if (mc.player == null || mc.level == null) {
 			BuildersPreview.clear();
 			return;
@@ -250,6 +277,14 @@ public class CustomItemEffects {
 				int dist = etherwarpDistance(held);
 				if (dist > 0) {
 					BlockPos hit = raycast(mc, dist, 0.1);
+					// dezoome pendant une demi-seconde apres une teleportation
+					boolean zoom = cfg.etherwarpZoom && System.currentTimeMillis() - lastEtherwarpUse > 500;
+					if (zoom && (hit == null || !cfg.enableEtherwarpBlockOverlay)) targetFov = previousFov;
+					if (zoom && hit != null && cfg.enableEtherwarpBlockOverlay) {
+						float near = 1 - (float) Math.sqrt(hit.distSqr(mc.player.blockPosition())) / 60;
+						targetFov = Math.max(0.25f, near * near * near * 0.75f + 0.25f);
+						targetSens = Math.max(0.25f, Math.min(1, near * 0.76f + 0.25f));
+					}
 					etherwarpPos = hit;
 					denyTpReason = hit == null ? "Too far!" : computeDeny(mc, hit);
 					if (hit != null && cfg.enableEtherwarpBlockOverlay
