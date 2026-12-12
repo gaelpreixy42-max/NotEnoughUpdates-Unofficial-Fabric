@@ -1645,6 +1645,20 @@ public class NEUOverlay extends Gui {
 	/**
 	 * Renders the search bar, quick commands, item selection (right), item info (left) and armor hud gui elements.
 	 */
+	private List<String> pendingTooltip = null;
+	private int pendingTooltipX, pendingTooltipY;
+
+	/** Infobulle preparee par render(), a dessiner une fois tout le reste en place. */
+	public void renderTooltip() {
+		if (pendingTooltip == null) return;
+		Utils.graphics().nextStratum();
+		Utils.pushGuiScale(NotEnoughUpdates.INSTANCE.config.itemlist.paneGuiScale);
+		Utils.drawHoveringText(pendingTooltip, pendingTooltipX, pendingTooltipY,
+			Utils.peekGuiScale().getScaledWidth(), Utils.peekGuiScale().getScaledHeight(), -1);
+		Utils.pushGuiScale(-1);
+		pendingTooltip = null;
+	}
+
 	public void render(boolean hoverInv) {
 		if (disabled) {
 			return;
@@ -2025,10 +2039,11 @@ public class NEUOverlay extends Gui {
 
 			textToDisplay = text;
 		}
-		if (textToDisplay != null) {
-			Utils.drawHoveringText(textToDisplay, mouseX, mouseY, width, height, -1);
-			textToDisplay = null;
-		}
+		// dessinee par renderTooltip(), apres les boutons d'inventaire : sinon ceux-ci passent par-dessus
+		pendingTooltip = textToDisplay;
+		pendingTooltipX = mouseX;
+		pendingTooltipY = mouseY;
+		textToDisplay = null;
 
 		GlStateManager.enableBlend();
 				GlStateManager.enableAlpha();

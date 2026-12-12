@@ -149,6 +149,7 @@ public final class NeuOverlayEvents {
 				if (NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard()) {
 					io.github.moulberry.notenoughupdates.miscgui.InventoryButtonsHandler.render(container, mx, my);
 				}
+				overlay.renderTooltip();
 				syncTextInput(overlay);
 			};
 			UNDER_TOOLTIPS.put(screen, (s, g, mx, my, dt) -> {
