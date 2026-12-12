@@ -73,14 +73,22 @@ public class ItemUtils {
 		return itemStack;
 	}
 
+	/**
+	 * Donnees SkyBlock d'un objet. Depuis Minecraft 1.20.5, Hypixel les place directement dans custom_data ;
+	 * le sous-tag ExtraAttributes n'existe plus que sur les objets reconstruits a partir de donnees 1.8.
+	 */
+	public static net.minecraft.nbt.CompoundTag extraAttributes(ItemStack stack) {
+		var data = stack.get(DataComponents.CUSTOM_DATA);
+		if (data == null) return null;
+		var root = data.copyTag();
+		return root.getCompound("ExtraAttributes").orElse(root);
+	}
+
 	/** Reconstruit un tag « 1.8 » (display, ExtraAttributes) a partir des composants d'un objet moderne. */
 	public static io.github.moulberry.notenoughupdates.compat.NBTTagCompound getLegacyTag(ItemStack stack) {
 		var out = new net.minecraft.nbt.CompoundTag();
-		var data = stack.get(DataComponents.CUSTOM_DATA);
-		if (data != null) {
-			var tag = data.copyTag();
-			tag.getCompound("ExtraAttributes").ifPresent(ea -> out.put("ExtraAttributes", ea));
-		}
+		var extra = extraAttributes(stack);
+		if (extra != null) out.put("ExtraAttributes", extra);
 		var display = new net.minecraft.nbt.CompoundTag();
 		var name = stack.get(DataComponents.CUSTOM_NAME);
 		if (name != null) display.putString("Name", org.neu.unofficial.util.LegacyText.toLegacy(name));

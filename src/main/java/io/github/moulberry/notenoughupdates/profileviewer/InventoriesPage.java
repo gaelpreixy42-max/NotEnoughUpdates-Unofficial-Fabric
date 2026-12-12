@@ -852,7 +852,7 @@ public class InventoriesPage extends GuiProfileViewerPage {
 					var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
 					if (data != null) {
 						var root = data.copyTag();
-						var ea = root.getCompound("ExtraAttributes").orElse(null);
+						var ea = root.getCompound("ExtraAttributes").orElse(root);
 						if (ea != null) {
 							for (String key : new java.util.ArrayList<>(ea.keySet())) {
 								if (key.endsWith("backpack_data") || key.equals("new_year_cake_bag_data")) {
@@ -860,7 +860,7 @@ public class InventoriesPage extends GuiProfileViewerPage {
 									break;
 								}
 							}
-							root.put("ExtraAttributes", ea);
+							if (ea != root) root.put("ExtraAttributes", ea);
 							stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(root));
 						}
 					}

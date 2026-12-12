@@ -85,9 +85,7 @@ public class EnchantStyleCustomizer {
 
 	public void onItemTooltip(net.minecraft.world.item.ItemStack stack, java.util.List<net.minecraft.network.chat.Component> lines) {
 		if (NotEnoughUpdates.INSTANCE.config.hidden.enchantColours.isEmpty()) return;
-		var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-		if (data == null) return;
-		var extraAttributes = data.copyTag().getCompound("ExtraAttributes").orElse(null);
+		var extraAttributes = io.github.moulberry.notenoughupdates.util.ItemUtils.extraAttributes(stack);
 		if (extraAttributes == null) return;
 		boolean hasEnchants = extraAttributes.getCompound("enchantments").map(t -> !t.keySet().isEmpty()).orElse(false)
 			|| extraAttributes.getCompound("attributes").map(t -> !t.keySet().isEmpty()).orElse(false);

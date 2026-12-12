@@ -60,10 +60,9 @@ public class FuelBar {
 		String internalname = NotEnoughUpdates.INSTANCE.manager.getInternalNameForItem(held);
 		if (internalname == null || (!internalname.contains("_DRILL_") && !internalname.equals("DIVAN_DRILL"))) return;
 
-		var data = held.get(DataComponents.CUSTOM_DATA);
-		if (data == null) return;
-		var ea = data.copyTag().getCompound("ExtraAttributes");
-		currentFuel = ea.map(t -> t.getIntOr("drill_fuel", 0)).orElse(0);
+		var ea = ItemUtils.extraAttributes(held);
+		if (ea == null) return;
+		currentFuel = ea.getIntOr("drill_fuel", 0);
 
 		String[] lore = NotEnoughUpdates.INSTANCE.manager.getLoreFromNBT(ItemUtils.getLegacyTag(held));
 		for (String line : lore) {

@@ -159,10 +159,9 @@ public class NEUManager {
 
 	/** TODO(recipes) : l'original lit l'id SkyBlock dans les donnees personnalisees de l'item. */
 	public String getInternalNameForItem(ItemStack stack) {
-		var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-		if (data == null) return null;
-		var tag = data.copyTag().getCompound("ExtraAttributes");
-		return tag.flatMap(t -> t.getString("id")).filter(s -> !s.isEmpty()).orElse(null);
+		var tag = io.github.moulberry.notenoughupdates.util.ItemUtils.extraAttributes(stack);
+		if (tag == null) return null;
+		return tag.getString("id").filter(s -> !s.isEmpty()).orElse(null);
 	}
 
 	public String viewItemAttemptID = null;
