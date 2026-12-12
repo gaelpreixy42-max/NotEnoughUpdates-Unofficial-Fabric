@@ -25,6 +25,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Wardrobe keybinds, price graph (needs the external server), bazaar/auction-house tweaks, recipe tweaks
 - Mining (Dwarven overlay, HotM layout via nealisp), fishing helper, garden, dungeons (chest worth, win screen, solvers), world renderer
 - Fairy soul finder and waypoint tracking
+- Missing tab-list widget helper: notification and arrows in the Tablist Widgets menu (not checked in game)
 - Etherwarp zoom (not checked in game)
 - Dwarven Mines emissary waypoints, hiding the far-away name tags they replace (not checked in game)
 - Builder's Wand / Builder's Ruler placement preview and block count (outlines instead of ghost blocks; not checked in game)
@@ -34,7 +35,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 
 ### Not ported / removed
 Museum helper, custom 1.8-style tooltip rendering, tooltip GUI scale, dungeon map, cosmetic capes (removed on purpose, person-specific content), Equipment HUD (option removed), 
-IQTest, wkhtmltoimage wiki renderer, tab-list task queue, developer panes,
+IQTest, wkhtmltoimage wiki renderer, developer panes,
 the original auto-updater, a few mob 3D modifiers (riding, charged, wither data, horse), GUI-scale option in the position editor,
 pronouns in the profile viewer, streamer-mode scoreboard filter.
 

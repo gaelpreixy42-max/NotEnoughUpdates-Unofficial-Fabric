@@ -29,8 +29,8 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * Port de TablistAPI (lecture seule). L'original ajoutait en plus une file de commandes pour activer les widgets du tab
- * (TablistTaskQueue) ; ce comportement automatise n'est pas repris : si un widget manque, l'utilisateur l'active lui-meme.
+ * Port de TablistAPI : lit les widgets du tab. Un widget manquant est signale a TablistTutorial,
+ * qui montre comment l'activer (le joueur clique lui-meme).
  */
 public class TablistAPI {
 	public enum WidgetNames {
@@ -63,21 +63,24 @@ public class TablistAPI {
 	}
 
 	public static List<String> getWidgetLines(WidgetNames widget) {
-		return lines(widget);
+		return lines(widget, true, true);
 	}
 
 	public static List<String> getWidgetLinesWithoutNotification(WidgetNames widget) {
-		return lines(widget);
+		return lines(widget, true, false);
 	}
 
 	public static List<String> getOptionalWidgetLines(WidgetNames widget) {
-		return lines(widget);
+		return lines(widget, false, false);
 	}
 
-	private static List<String> lines(WidgetNames widget) {
+	private static List<String> lines(WidgetNames widget, boolean queue, boolean notify) {
+		TablistTutorial.checkWorld();
+		boolean filled = false;
 		Pattern regex = widget.regex != null ? widget.regex : Pattern.compile(Pattern.quote(widget + ":"));
 		List<String> list = new ArrayList<>();
 		for (String entry : TabListUtils.getTabList()) {
+			if (entry.contains("§r")) filled = true;
 			if (!list.isEmpty()) {
 				if (entry.equals("§r") || entry.startsWith("§r§")) break;
 				if (entry.equals("§r               §r§3§lInfo§r")) continue;
@@ -86,6 +89,7 @@ public class TablistAPI {
 				list.add(entry);
 			}
 		}
+		if (queue && list.isEmpty() && filled) TablistTutorial.missing(widget, notify);
 		return list;
 	}
 }

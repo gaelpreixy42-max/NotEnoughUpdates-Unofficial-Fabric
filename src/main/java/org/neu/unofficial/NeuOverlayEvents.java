@@ -102,6 +102,7 @@ public final class NeuOverlayEvents {
 			ScreenEvents.afterExtract(screen).register((s, g, mx, my, dt) -> {
 				io.github.moulberry.notenoughupdates.miscfeatures.PresetWarning.render(g);
 				io.github.moulberry.notenoughupdates.miscfeatures.AuctionBINWarning.render(g, mx, my);
+				io.github.moulberry.notenoughupdates.miscfeatures.tablisttutorial.TablistTutorial.render(container, g);
 			});
 			ScreenEvents.AfterExtract menus = (s, g, mx, my, dt) -> {
 				var calendar = io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance();
