@@ -39,8 +39,8 @@ Full list, with what is ported, partial or missing: **[FEATURES.md](FEATURES.md)
 
 ## Status
 
-Version 2.7.1. Most modules compile on both targets, but a large part has only been tested briefly in game.
-Expect bugs.
+Version 2.7.2. Most modules compile on both targets, but a large part has only been tested briefly in game.
+Expect bugs. Several settings in the options screen **have no effect yet** (see [FEATURES.md](FEATURES.md)).
 
 - The Hypixel SkyBlock **official resource pack** is supported in the item list, but not bundled (Hypixel's licence).
 - The original auto-updater is **disabled**; no original signing key is used.

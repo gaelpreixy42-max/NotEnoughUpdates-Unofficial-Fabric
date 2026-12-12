@@ -47,6 +47,17 @@ IQTest, wkhtmltoimage wiki renderer, developer panes,
 the original auto-updater, 
 pronouns in the profile viewer, Prismapump water overlay.
 
+### Settings with no effect yet
+The options screen shows these settings, but changing them does nothing for now:
+- Storage overlay: inventory backpacks, backpack peeking, scrolling, hotkeys and arrow keys
+- Dungeons: block overlay and its colours, chest profit display options
+- World and mining: glowing mushroom, Ender Node, frozen treasure and Crystal Hollows chest highlights, mineshaft exit waypoint, powder reminders, Wishing Compass waypoint options
+- Fishing: rod line colours, trophy reward overlay and tooltips
+- Item overlays: Hyperion particle hiding, Wither Cloak transparency
+- Notifications: missing repository, RAM and OldAnimations warnings
+- Textures and sounds: Dwarven Mines and Crystal Hollows textures, gemstone and mithril sounds, skull and NPC retexturing
+- Misc: CTRL+F search (Auction House and Bazaar), Bazaar overpay warning, incompatible enchants, `/recipe` and `/neurename` keybinds, pet and dungeon tooltip options, old SkyBlock menu, GUI click sounds, text field tweaks, heart bounce, repository editing
+
 ## SkyBlock Better Safari (SBBS, built in; MIT)
 SBBS is a fork of Critter Mod (MrCloudy2, MIT).
 - Safari navigation (**H**), routes to Hideyho's hiding places, bells, floor drops, biomes, Birdfeeder, ritual, gem podiums; **J** skips a spot
