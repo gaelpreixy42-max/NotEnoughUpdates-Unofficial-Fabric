@@ -25,13 +25,14 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Wardrobe keybinds, price graph (needs the external server), bazaar/auction-house tweaks, recipe tweaks
 - Mining (Dwarven overlay, HotM layout via nealisp), fishing helper, garden, dungeons (chest worth, win screen, solvers), world renderer
 - Fairy soul finder and waypoint tracking
+- Builder's Wand / Builder's Ruler placement preview and block count (outlines instead of ghost blocks; not checked in game)
 - Profile viewer (`/pv`) with basic, dungeons, extra, inventories, collections, pets, mining, bestiary, museum, rift, trophy fish, bingo, sacks pages
 - Full options screen with the same categories as the original (About, Misc, GUI Locations, Notifications, Item List, Toolbar, Inventory Buttons, Slot Locking, Tooltip Tweaks, Item Overlays, Skill/Todo/Slayer Overlays, Storage GUI, Dungeons, Enchanting, Mining, Fishing, Garden, Improved SB Menus, Calendar, Trade Menu, Pet Overlay, World Renderer, AH Tweaks, Bazaar Tweaks, Recipe Tweaks, Price Graph, Wardrobe Keybinds, Accessory Bag, Museum, Profile Viewer, Minion Helper, APIs) and HUD position editor
 - Whole configuration saved on exit, every 2 minutes, and backed up at startup
 
 ### Not ported / removed
 Museum helper, custom 1.8-style tooltip rendering, tooltip GUI scale, dungeon map, cosmetic capes (removed on purpose, person-specific content), Equipment HUD (option removed), etherwarp zoom,
-Builder's Wand/Ruler, emissary labels, IQTest, wkhtmltoimage wiki renderer, tab-list task queue, developer panes,
+emissary labels, IQTest, wkhtmltoimage wiki renderer, tab-list task queue, developer panes,
 the original auto-updater, a few mob 3D modifiers (riding, charged, wither data, horse), GUI-scale option in the position editor,
 pronouns in the profile viewer, streamer-mode scoreboard filter.
 

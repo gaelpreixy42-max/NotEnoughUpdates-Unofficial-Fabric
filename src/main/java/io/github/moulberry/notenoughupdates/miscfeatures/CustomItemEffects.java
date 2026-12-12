@@ -55,7 +55,8 @@ import java.util.regex.Pattern;
 
 /**
  * Effets d'objets : apercu du bloc d'etherwarp, treecapitator et block zapper.
- * Teleportation adoucie (AOTE/AOTV/Leech, Hyperion, etherwarp). Non porte : zoom d'etherwarp, Builder's Wand/Ruler.
+ * Teleportation adoucie (AOTE/AOTV/Leech, Hyperion, etherwarp), apercu du Builder's Wand/Ruler (BuildersPreview).
+ * Non porte : zoom d'etherwarp.
  */
 public class CustomItemEffects {
 	public static final CustomItemEffects INSTANCE = new CustomItemEffects();
@@ -228,10 +229,14 @@ public class CustomItemEffects {
 		usingEtherwarp = false;
 		etherwarpPos = null;
 		denyTpReason = null;
-		if (mc.player == null || mc.level == null) return;
+		if (mc.player == null || mc.level == null) {
+			BuildersPreview.clear();
+			return;
+		}
 		ItemStack held = mc.player.getMainHandItem();
 		String internal = NotEnoughUpdates.INSTANCE.manager.getInternalNameForItem(held);
 		if (internal == null) {
+			BuildersPreview.clear();
 			zapperBlocks.clear();
 			return;
 		}
@@ -261,6 +266,12 @@ public class CustomItemEffects {
 
 		HitResult hr = mc.hitResult;
 		BlockHitResult bhr = hr instanceof BlockHitResult b && hr.getType() == HitResult.Type.BLOCK ? b : null;
+		boolean wand = internal.equals("BUILDERS_WAND");
+		if ((wand || internal.equals("BUILDERS_RULER")) && cfg.enableWandOverlay && onPrivateIsland()) {
+			BuildersPreview.render(mc, held, wand, bhr);
+		} else {
+			BuildersPreview.clear();
+		}
 		if (internal.equals("BLOCK_ZAPPER")) {
 			renderZapper(mc, bhr, cfg);
 		} else {
@@ -345,6 +356,7 @@ public class CustomItemEffects {
 
 	/** Texte « Can't TP » sous le viseur. */
 	public void renderHud(GuiGraphicsExtractor g) {
+		BuildersPreview.renderHud(g);
 		var cfg = NotEnoughUpdates.INSTANCE.config.itemOverlays;
 		if (!usingEtherwarp || denyTpReason == null || !cfg.enableEtherwarpHelperOverlay || cfg.hideEtherwarpFailText) return;
 		var mc = Minecraft.getInstance();
