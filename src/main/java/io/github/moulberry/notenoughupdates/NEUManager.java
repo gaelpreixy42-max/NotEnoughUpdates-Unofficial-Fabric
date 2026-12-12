@@ -980,7 +980,7 @@ try {
 	public void ensureItemList() {
 		if (loading || System.currentTimeMillis() - lastLoadAttempt < 60_000L) return;
 		String[] files = new File(repoLocation, "items").list();
-		if (files == null || itemMap.isEmpty() || itemMap.size() < files.length * 95 / 100) loadItemInformation();
+		if (!isRepoComplete(repoLocation) || files == null || itemMap.isEmpty() || itemMap.size() < files.length * 95 / 100) loadItemInformation();
 	}
 
 	public CompletableFuture<Void> reloadRepository() {

@@ -87,17 +87,14 @@ public final class InventoryButtonsHandler {
 			|| (overlay != null && overlay.getActiveInfoPane() != null)) {
 			return;
 		}
+		// pas de boutons dans « Crafted Minions » : ils genaient les panneaux des autres mods
+		if (io.github.moulberry.notenoughupdates.miscgui.minionhelper.MinionData.inCraftedMinions(gui)) return;
 		List<NEUConfig.InventoryButton> buttons = new ArrayList<>(cfg.hidden.inventoryButtons);
 		for (NEUConfig.InventoryButton button : buttons) {
 			if (!button.isActive()) continue;
 			if (button.playerInvOnly && !(gui instanceof InventoryScreen)) continue;
 			int x = gui.leftPos + button.x + (button.anchorRight ? gui.imageWidth : 0);
 			int y = gui.topPos + button.y + (button.anchorBottom ? gui.imageHeight : 0);
-			// les boutons recouverts par le panneau du Minion Helper sont pousses a sa gauche
-			int left = gui.leftPos;
-			if (io.github.moulberry.notenoughupdates.miscgui.minionhelper.MinionHelperOverlay.active(gui) && x + 18 > left - 172 && x < left && y + 18 > gui.topPos && y < gui.topPos + 128) {
-				x -= 172;
-			}
 			accept.accept(button, new Rect(x, y, 18, 18));
 		}
 	}

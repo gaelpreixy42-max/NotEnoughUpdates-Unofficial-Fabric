@@ -132,10 +132,11 @@ public final class MinionHelperOverlay {
 		if (cache != null && cacheRevision == MinionData.revision) return cache;
 		cacheRevision = MinionData.revision;
 		boolean known = MinionData.profile != null;
+		MinionData.refresh();
 
 		Map<Minion, Double> prices = new LinkedHashMap<>();
 		MinionData.MINIONS.values().stream()
-			.filter(m -> !m.crafted && (!known || !filter || m.meets) && m.name != null)
+			.filter(m -> !m.crafted && (!filter || m.meets) && m.name != null)
 			.sorted(Comparator.comparing((Minion m) -> m.id))
 			.forEach(m -> prices.put(m, cost(m, true)));
 		List<Map.Entry<Minion, Double>> sorted = new ArrayList<>(prices.entrySet());
@@ -147,10 +148,11 @@ public final class MinionHelperOverlay {
 		if (known) {
 			out.add(new Line("§8" + sorted.size() + " " + (filter ? "craftable" : "total") + " minions", null, List.of()));
 		} else {
-			int seen = MinionData.pagesSeen.size(), pages = MinionData.pageCount;
-			out.add(new Line("§8" + sorted.size() + " missing " + (seen < pages ? "§c(pages " + seen + "/" + pages + ")" : "minions"), null,
-				List.of("§cProfile API unavailable", "§7Crafted minions are read from this menu:",
-					"§7browse every page once.", "§7Requirements cannot be checked.")));
+			int seen = MinionMenuData.get().pagesSeen.size(), pages = MinionMenuData.get().pageCount;
+			out.add(new Line("§8" + sorted.size() + " " + (filter ? "craftable" : "total") + " minions"
+				+ (seen < pages ? " §c(pages " + seen + "/" + pages + ")" : ""), null,
+				List.of("§cProfile API unavailable", "§7Browse every page of this menu once,",
+					"§7then your Collections and Slayer menus", "§7to check requirements.")));
 		}
 
 		int need = MinionData.needForNextSlot;
@@ -184,7 +186,7 @@ public final class MinionHelperOverlay {
 
 		for (int i = page * PER_PAGE; i < Math.min(sorted.size(), (page + 1) * PER_PAGE); i++) {
 			Minion minion = sorted.get(i).getKey();
-			out.add(new Line((!known || minion.meets ? "§9" : "§c") + minion.name.replace(" Minion", "") + " " + minion.tier
+			out.add(new Line((minion.meets ? "§9" : "§c") + minion.name.replace(" Minion", "") + " " + minion.tier
 				+ " §8- " + costFormat(minion, true).replace(" coins", ""), minion, null));
 		}
 		cache = out;
@@ -192,7 +194,10 @@ public final class MinionHelperOverlay {
 	}
 
 	private static List<Line> shown() {
-		if (MinionData.MINIONS.isEmpty()) return List.of(new Line("§cLoading...", null, List.of()));
+		if (MinionData.MINIONS.isEmpty()) {
+			NotEnoughUpdates.INSTANCE.manager.ensureItemList();
+			return List.of(new Line("§cLoading...", null, List.of("§7If this stays, run §e/neuu reload")));
+		}
 		return lines();
 	}
 
@@ -331,8 +336,9 @@ public final class MinionHelperOverlay {
 	}
 
 	private static String describe(Minion minion, Requirement requirement) {
-		boolean met = MinionData.meets(minion, requirement);
-		String colour = MinionData.profile == null ? "§7" : met ? "§a" : "§c";
+		Boolean status = MinionData.status(minion, requirement);
+		boolean met = Boolean.TRUE.equals(status);
+		String colour = status == null ? "§7" : met ? "§a" : "§c";
 		String what = requirement.what();
 		return switch (requirement.kind()) {
 			case COLLECTION -> "Collection: " + colour + what + " level " + requirement.level()
@@ -340,8 +346,9 @@ public final class MinionHelperOverlay {
 			case SLAYER -> "Slayer: " + colour + capital(what) + " level " + requirement.level();
 			case REPUTATION -> {
 				String need = String.format(Locale.GERMANY, "%,d", requirement.level());
-				if (met || MinionData.profile == null) yield "Reputation: " + colour + need + " §7" + capital(what) + " Reputation";
-				int have = Math.max(0, what.equals("BARBARIAN") ? MinionData.profile.barbarians : MinionData.profile.mages);
+				if (met || status == null) yield "Reputation: " + colour + need + " §7" + capital(what) + " Reputation";
+				int have = Math.max(0, MinionData.profile == null ? MinionMenuData.get().reputation.get(what)
+					: what.equals("BARBARIAN") ? MinionData.profile.barbarians : MinionData.profile.mages);
 				yield "Reputation: §c" + String.format(Locale.GERMANY, "%,d", have) + "§8/§c" + need
 					+ " §7" + capital(what) + " Reputation";
 			}

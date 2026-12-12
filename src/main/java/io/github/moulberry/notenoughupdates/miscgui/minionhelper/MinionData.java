@@ -82,9 +82,6 @@ public final class MinionData {
 	public static final Map<String, Minion> MINIONS = new HashMap<>();
 	public static Profile profile;
 	public static int needForNextSlot = -1;
-	/** Pages du menu deja vues et nombre total, pour le mode sans profil. */
-	public static final java.util.Set<Integer> pagesSeen = new java.util.HashSet<>();
-	public static int pageCount = 1;
 	private static final Pattern PAGE = Pattern.compile("^\\((\\d+)/(\\d+)\\)");
 	/** Change a chaque mise a jour : le panneau se recalcule. */
 	public static int revision = 0;
@@ -118,6 +115,7 @@ public final class MinionData {
 		var mc = Minecraft.getInstance();
 		if (mc.player == null || neu.config == null || !neu.config.minionHelper.gui || !neu.hasSkyblockScoreboard()) return;
 		if (++ticks % 5 != 0) return;
+		MinionMenuData.select(SBInfo.getInstance().currentProfile);
 
 		if (Constants.MISC != null && repoLoaded != Constants.MISC) loadRepo();
 		String current = SBInfo.getInstance().currentProfile;
@@ -125,7 +123,6 @@ public final class MinionData {
 			lastProfile = current;
 			profile = null;
 			needForNextSlot = -1;
-			pagesSeen.clear();
 			profileDirty = true;
 			localPelts = -1;
 			for (Minion minion : MINIONS.values()) {
@@ -138,7 +135,12 @@ public final class MinionData {
 			profileDirty = false;
 			readProfile();
 		}
-		if (inCraftedMinions(mc.gui.screen())) readMenu((AbstractContainerScreen<?>) mc.gui.screen());
+		if (mc.gui.screen() instanceof AbstractContainerScreen<?> open) {
+			if (inCraftedMinions(open)) readMenu(open);
+			else if (!MINIONS.isEmpty()) MinionMenuData.read(open);
+		}
+		for (String line : TablistAPI.getOptionalWidgetLines(TablistAPI.WidgetNames.TRAPPER)) pelts(line);
+		MinionMenuData.save();
 	}
 
 	/** Demande le profil si on ne l'a pas encore (a l'ouverture du menu). */
@@ -295,6 +297,32 @@ public final class MinionData {
 		return minion.parent == null || meetsAll(minion.parent);
 	}
 
+	public static Boolean status(Minion minion, Requirement requirement) {
+		if (profile != null) return meets(minion, requirement);
+		var data = MinionMenuData.get();
+		Integer have = switch (requirement.kind()) {
+			case COLLECTION -> data.collections.get(format(requirement.what()));
+			case SLAYER -> data.slayers.get(requirement.what().equals("eman") ? "enderman" : requirement.what());
+			case REPUTATION -> data.reputation.get(requirement.what());
+			case CUSTOM -> null;
+		};
+		return have == null ? null : have >= requirement.level();
+	}
+
+	/** Sans profil : un minion n'est ecarte que si un prerequis est connu comme non rempli. */
+	public static void refresh() {
+		if (profile != null) return;
+		for (Minion minion : MINIONS.values()) {
+			boolean ok = true;
+			for (Minion m = minion; m != null && ok; m = m.parent) {
+				for (Requirement requirement : requirements(m)) ok &= !Boolean.FALSE.equals(status(m, requirement));
+			}
+			minion.meets = ok;
+			minion.crafted = false;
+		}
+		for (String id : MinionMenuData.get().crafted) setCrafted(MINIONS.get(id));
+	}
+
 	private static void setCrafted(Minion minion) {
 		if (minion == null) return;
 		minion.crafted = true;
@@ -307,7 +335,7 @@ public final class MinionData {
 		}
 	}
 
-	private static String format(String name) {
+	static String format(String name) {
 		return name.toUpperCase(Locale.ROOT).replace(" ", "_");
 	}
 
@@ -410,6 +438,14 @@ public final class MinionData {
 		revision++;
 	}
 
+	private static void pelts(String line) {
+		Matcher matcher = PELTS.matcher(Utils.cleanColour(line));
+		if (matcher.find()) {
+			localPelts = Integer.parseInt(matcher.group(1));
+			if (profile != null) profile.pelts = localPelts;
+		}
+	}
+
 	private static List<String> lore(ItemStack stack) {
 		var tag = stack.isEmpty() ? null : ItemUtils.getLegacyTag(stack);
 		return tag == null ? List.of() : ItemUtils.getLore(tag);
@@ -421,13 +457,18 @@ public final class MinionData {
 		var menu = (ChestMenu) gui.getMenu();
 		int size = menu.getRowCount() * 9;
 		Matcher page = PAGE.matcher(gui.getTitle().getString().trim());
-		int number = 1;
+		int number = 1, pageCount = 1;
 		if (page.find()) {
 			number = Integer.parseInt(page.group(1));
 			pageCount = Integer.parseInt(page.group(2));
 		}
 		// les objets arrivent apres l'ouverture : la page n'est comptee qu'une fois remplie
-		if (size > 10 && !menu.getSlot(10).getItem().isEmpty() && pagesSeen.add(number)) revision++;
+		var seen = MinionMenuData.get();
+		if (size > 10 && !menu.getSlot(10).getItem().isEmpty()
+				&& (seen.pagesSeen.add(number) | seen.pageCount != pageCount)) {
+			seen.pageCount = pageCount;
+			MinionMenuData.changed();
+		}
 		if (size > 50) {
 			for (String line : lore(menu.getSlot(50).getItem())) {
 				Matcher matcher = NEXT_SLOT.matcher(Utils.cleanColour(line));
@@ -435,13 +476,6 @@ public final class MinionData {
 					needForNextSlot = Integer.parseInt(matcher.group(1));
 					revision++;
 				}
-			}
-		}
-		for (String line : TablistAPI.getOptionalWidgetLines(TablistAPI.WidgetNames.TRAPPER)) {
-			Matcher matcher = PELTS.matcher(Utils.cleanColour(line));
-			if (matcher.find()) {
-				localPelts = Integer.parseInt(matcher.group(1));
-				if (profile != null) profile.pelts = localPelts;
 			}
 		}
 		for (int i = 0; i < size; i++) {
@@ -453,9 +487,9 @@ public final class MinionData {
 				int tier = tierOf(line);
 				if (tier < 0 || !line.contains("§a")) continue;
 				Minion minion = byName(name, tier);
-				if (minion != null && !minion.crafted) {
+				if (minion != null && seen.crafted.add(minion.id)) {
 					setCrafted(minion);
-					revision++;
+					MinionMenuData.changed();
 				}
 			}
 		}
@@ -463,13 +497,15 @@ public final class MinionData {
 
 	public static void onChat(String message) {
 		String text = Utils.cleanColour(message);
+		MinionMenuData.onChat(text);
 		Matcher matcher = OWN.matcher(text);
 		if (!matcher.matches()) matcher = COOP.matcher(text);
 		if (!matcher.matches()) return;
 		Minion minion = byName(matcher.group(2) + " Minion", Utils.parseRomanNumeral(matcher.group(1)));
 		if (minion != null) {
+			MinionMenuData.get().crafted.add(minion.id);
 			setCrafted(minion);
-			revision++;
+			MinionMenuData.changed();
 		}
 	}
 }
