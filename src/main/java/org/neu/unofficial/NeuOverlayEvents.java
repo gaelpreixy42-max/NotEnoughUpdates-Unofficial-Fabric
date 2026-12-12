@@ -113,6 +113,14 @@ public final class NeuOverlayEvents {
 					calendar.renderScreen(mx, my);
 					return;
 				}
+				if (hexActive(container)) {
+					Mouse.setPosition(mx, my);
+					Utils.beginFrame(g);
+					g.nextStratum();
+					io.github.moulberry.notenoughupdates.miscgui.hex.GuiCustomHex.getInstance().render(dt, title(container));
+					setTextInput(io.github.moulberry.notenoughupdates.miscgui.hex.GuiCustomHex.getInstance().isTyping());
+					return;
+				}
 				if (enchantActive(container)) {
 					Mouse.setPosition(mx, my);
 					Utils.beginFrame(g);
@@ -145,13 +153,14 @@ public final class NeuOverlayEvents {
 			};
 			UNDER_TOOLTIPS.put(screen, (s, g, mx, my, dt) -> {
 				panels.afterExtract(s, g, mx, my, dt);
-				if (!calendarActive(container) && !storageActive(container) && !enchantActive(container)) menus.afterExtract(s, g, mx, my, dt);
+				if (!calendarActive(container) && !storageActive(container) && !enchantActive(container) && !hexActive(container)) menus.afterExtract(s, g, mx, my, dt);
 			});
 			ScreenEvents.afterExtract(screen).register((s, g, mx, my, dt) -> {
-				if (calendarActive(container) || storageActive(container) || enchantActive(container)) menus.afterExtract(s, g, mx, my, dt);
+				if (calendarActive(container) || storageActive(container) || enchantActive(container) || hexActive(container)) menus.afterExtract(s, g, mx, my, dt);
 			});
 
 			ScreenEvents.afterTick(screen).register(s -> {
+				if (hexActive(container)) io.github.moulberry.notenoughupdates.miscgui.hex.GuiCustomHex.getInstance().tick(title(container));
 				if (enchantActive(container)) io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance().tick();
 			});
 
@@ -159,6 +168,12 @@ public final class NeuOverlayEvents {
 				if (io.github.moulberry.notenoughupdates.miscfeatures.PresetWarning.mouseClick(e.x(), e.y())) return false;
 				if (io.github.moulberry.notenoughupdates.miscfeatures.AuctionBINWarning.mouseClick(e.x(), e.y())) return false;
 				if (NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard() && io.github.moulberry.notenoughupdates.overlays.EquipmentOverlay.INSTANCE.click(e.x(), e.y(), container)) return false;
+				if (hexActive(container)) {
+					Mouse.setPosition(e.x(), e.y());
+					Mouse.setButtonEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.button(e), true);
+					io.github.moulberry.notenoughupdates.miscgui.hex.GuiCustomHex.getInstance().mouseInput((int) e.x(), (int) e.y());
+					return false;
+				}
 				if (enchantActive(container)) {
 					io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance().mouseClicked((int) e.x(), (int) e.y(), io.github.moulberry.notenoughupdates.compat.InputCompat.button(e));
 					return false;
@@ -195,6 +210,11 @@ public final class NeuOverlayEvents {
 
 			ScreenMouseEvents.allowMouseRelease(screen).register((s, e) -> {
 				if (calendarActive(container)) return false;
+				if (hexActive(container)) {
+					Mouse.setButtonEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.button(e), false);
+					io.github.moulberry.notenoughupdates.miscgui.hex.GuiCustomHex.getInstance().mouseReleased();
+					return false;
+				}
 				if (enchantActive(container)) {
 					io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance().mouseReleased();
 					return false;
@@ -216,6 +236,13 @@ public final class NeuOverlayEvents {
 
 			ScreenMouseEvents.allowMouseScroll(screen).register((s, mx, my, sx, sy) -> {
 				if (calendarActive(container)) return false;
+				if (hexActive(container)) {
+					Mouse.setPosition(mx, my);
+					Mouse.setButtonEvent(-1, false);
+					Mouse.setScroll(sy);
+					io.github.moulberry.notenoughupdates.miscgui.hex.GuiCustomHex.getInstance().mouseInput((int) mx, (int) my);
+					return false;
+				}
 				if (enchantActive(container)) {
 					io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance().mouseScrolled((int) mx, sy);
 					return false;
@@ -238,6 +265,14 @@ public final class NeuOverlayEvents {
 				if (calendarActive(container)) {
 					Keyboard.setEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e), (char) 0, true);
 					return !io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance().onKeyboard();
+				}
+				if (hexActive(container)) {
+					var hex = io.github.moulberry.notenoughupdates.miscgui.hex.GuiCustomHex.getInstance();
+					if (hex.isTyping()) {
+						hex.keyTyped((char) 0, io.github.moulberry.notenoughupdates.compat.InputCompat.key(e));
+						return false;
+					}
+					return io.github.moulberry.notenoughupdates.compat.InputCompat.key(e) == 256 || Minecraft.getInstance().options.keyInventory.matches(e);
 				}
 				if (enchantActive(container)) {
 					var enchant = io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance();
@@ -275,6 +310,10 @@ public final class NeuOverlayEvents {
 			});
 
 			ScreenKeyboardEvents.allowCharType(screen).register((s, e) -> {
+				if (hexActive(container)) {
+					if (e.codepoint() <= 0xFFFF) io.github.moulberry.notenoughupdates.miscgui.hex.GuiCustomHex.getInstance().keyTyped((char) e.codepoint(), 0);
+					return false;
+				}
 				if (enchantActive(container)) {
 					if (e.codepoint() <= 0xFFFF) io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance().keyTyped((char) e.codepoint(), 0);
 					return false;
@@ -327,6 +366,15 @@ public final class NeuOverlayEvents {
 	private static boolean calendarActive(AbstractContainerScreen<?> screen) {
 		return screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen &&
 			io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance().isScreenActive();
+	}
+
+	/** L'interface NEU du Hex remplace-t-elle ce menu ? (Hex, gemmes, fioles d'XP) */
+	private static boolean hexActive(AbstractContainerScreen<?> screen) {
+		return io.github.moulberry.notenoughupdates.miscgui.hex.GuiCustomHex.getInstance().shouldOverride(screen);
+	}
+
+	private static String title(AbstractContainerScreen<?> screen) {
+		return Utils.cleanColour(screen.getTitle().getString());
 	}
 
 	/** L'interface NEU de la table d'enchantement remplace-t-elle ce menu ? */
