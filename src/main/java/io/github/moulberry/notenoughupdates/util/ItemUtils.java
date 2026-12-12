@@ -73,6 +73,19 @@ public class ItemUtils {
 		return itemStack;
 	}
 
+	/** Correspondance entre l'id d'enchantement des objets et celui des livres (table du depot). */
+	public static String fixEnchantId(String enchId, boolean useId) {
+		var constants = Constants.ENCHANTS;
+		if (constants != null && constants.has("enchant_mapping_id") && constants.has("enchant_mapping_item")) {
+			var from = constants.getAsJsonArray("enchant_mapping_" + (useId ? "id" : "item"));
+			var to = constants.getAsJsonArray("enchant_mapping_" + (useId ? "item" : "id"));
+			for (int i = 0; i < from.size(); i++) {
+				if (from.get(i).getAsString().equals(enchId)) return to.get(i).getAsString();
+			}
+		}
+		return enchId;
+	}
+
 	/**
 	 * Donnees SkyBlock d'un objet. Depuis Minecraft 1.20.5, Hypixel les place directement dans custom_data ;
 	 * le sous-tag ExtraAttributes n'existe plus que sur les objets reconstruits a partir de donnees 1.8.

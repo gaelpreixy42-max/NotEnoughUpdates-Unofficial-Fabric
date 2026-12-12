@@ -113,6 +113,14 @@ public final class NeuOverlayEvents {
 					calendar.renderScreen(mx, my);
 					return;
 				}
+				if (enchantActive(container)) {
+					Mouse.setPosition(mx, my);
+					Utils.beginFrame(g);
+					g.nextStratum();
+					io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance().render(mx, my, dt);
+					setTextInput(io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance().isTyping());
+					return;
+				}
 				if (storageActive(container)) {
 					g.fill(container.leftPos - 2, container.topPos - 2, container.leftPos + container.imageWidth + 2,
 						container.topPos + container.imageHeight + 2, 0xFF141414);
@@ -137,16 +145,24 @@ public final class NeuOverlayEvents {
 			};
 			UNDER_TOOLTIPS.put(screen, (s, g, mx, my, dt) -> {
 				panels.afterExtract(s, g, mx, my, dt);
-				if (!calendarActive(container) && !storageActive(container)) menus.afterExtract(s, g, mx, my, dt);
+				if (!calendarActive(container) && !storageActive(container) && !enchantActive(container)) menus.afterExtract(s, g, mx, my, dt);
 			});
 			ScreenEvents.afterExtract(screen).register((s, g, mx, my, dt) -> {
-				if (calendarActive(container) || storageActive(container)) menus.afterExtract(s, g, mx, my, dt);
+				if (calendarActive(container) || storageActive(container) || enchantActive(container)) menus.afterExtract(s, g, mx, my, dt);
+			});
+
+			ScreenEvents.afterTick(screen).register(s -> {
+				if (enchantActive(container)) io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance().tick();
 			});
 
 			ScreenMouseEvents.allowMouseClick(screen).register((s, e) -> {
 				if (io.github.moulberry.notenoughupdates.miscfeatures.PresetWarning.mouseClick(e.x(), e.y())) return false;
 				if (io.github.moulberry.notenoughupdates.miscfeatures.AuctionBINWarning.mouseClick(e.x(), e.y())) return false;
 				if (NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard() && io.github.moulberry.notenoughupdates.overlays.EquipmentOverlay.INSTANCE.click(e.x(), e.y(), container)) return false;
+				if (enchantActive(container)) {
+					io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance().mouseClicked((int) e.x(), (int) e.y(), io.github.moulberry.notenoughupdates.compat.InputCompat.button(e));
+					return false;
+				}
 				if (calendarActive(container)) {
 					Mouse.setPosition(e.x(), e.y());
 					Mouse.setButtonEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.button(e), true);
@@ -179,6 +195,10 @@ public final class NeuOverlayEvents {
 
 			ScreenMouseEvents.allowMouseRelease(screen).register((s, e) -> {
 				if (calendarActive(container)) return false;
+				if (enchantActive(container)) {
+					io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance().mouseReleased();
+					return false;
+				}
 				if (storageActive(container)) return storageMouse(e.x(), e.y(), io.github.moulberry.notenoughupdates.compat.InputCompat.button(e), false, 0);
 				if (!NotEnoughUpdates.INSTANCE.isOnSkyblock()) return true;
 				if (NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard() &&
@@ -196,6 +216,10 @@ public final class NeuOverlayEvents {
 
 			ScreenMouseEvents.allowMouseScroll(screen).register((s, mx, my, sx, sy) -> {
 				if (calendarActive(container)) return false;
+				if (enchantActive(container)) {
+					io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance().mouseScrolled((int) mx, sy);
+					return false;
+				}
 				if (storageActive(container)) return storageMouse(mx, my, -1, false, sy);
 				if (!NotEnoughUpdates.INSTANCE.isOnSkyblock()) return true;
 				Mouse.setPosition(mx, my);
@@ -214,6 +238,15 @@ public final class NeuOverlayEvents {
 				if (calendarActive(container)) {
 					Keyboard.setEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e), (char) 0, true);
 					return !io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance().onKeyboard();
+				}
+				if (enchantActive(container)) {
+					var enchant = io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance();
+					if (enchant.isTyping()) {
+						enchant.keyTyped((char) 0, io.github.moulberry.notenoughupdates.compat.InputCompat.key(e));
+						return false;
+					}
+					// Echap, touche d'inventaire et verrouillage passent ; le reste (jeter, barre rapide) est bloque
+					return io.github.moulberry.notenoughupdates.compat.InputCompat.key(e) == 256 || Minecraft.getInstance().options.keyInventory.matches(e);
 				}
 				if (storageActive(container)) {
 					Keyboard.setEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e), (char) 0, true);
@@ -242,6 +275,10 @@ public final class NeuOverlayEvents {
 			});
 
 			ScreenKeyboardEvents.allowCharType(screen).register((s, e) -> {
+				if (enchantActive(container)) {
+					if (e.codepoint() <= 0xFFFF) io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance().keyTyped((char) e.codepoint(), 0);
+					return false;
+				}
 				if (storageActive(container)) {
 					if (e.codepoint() > 0xFFFF) return true;
 					Keyboard.setEvent(0, (char) e.codepoint(), true);
@@ -290,6 +327,11 @@ public final class NeuOverlayEvents {
 	private static boolean calendarActive(AbstractContainerScreen<?> screen) {
 		return screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen &&
 			io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance().isScreenActive();
+	}
+
+	/** L'interface NEU de la table d'enchantement remplace-t-elle ce menu ? */
+	private static boolean enchantActive(AbstractContainerScreen<?> screen) {
+		return io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance().shouldOverride(screen);
 	}
 
 	private static boolean storageActive(AbstractContainerScreen<?> screen) {

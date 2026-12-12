@@ -12,12 +12,12 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Recipe viewer: crafting, forge, trade, mob drops (3D mob + panorama background), NPC shop, kat, essence, wiki links, usage/recipe browsing
 - Resource-pack item models in the list (official Hypixel SkyBlock pack not bundled; installed packs are used in pack order)
 - Toolbar, quick commands, quick-command buttons, navigation Prev/Next
-- Inventory buttons with editor (Ported; editor popup input still being fixed)
+- Inventory buttons with editor
 - Slot locking and slot binding, tooltip tweaks, item overlays (stack sizes, enchant colours, pet colours)
 
 ### Menus and overlays (Ported / Partial)
 - Storage GUI overlay (Ender Chest and backpacks, persisted between sessions)
-- Enchanting solvers (Chronomatron, Ultrasequencer, Superpairs), improved SB menus, calendar overlay, trade menu
+- Custom Enchantment Table GUI (search, sorting, level picker), enchanting solvers (Chronomatron, Ultrasequencer, Superpairs), improved SB menus, calendar overlay, trade menu
 - Skill, todo and slayer overlays; pet overlay; accessory bag overlay; museum helper; minion helper and minion overlay
 - Wardrobe keybinds, price graph (needs the external server), bazaar/auction-house tweaks, recipe tweaks
 - Mining (Dwarven overlay, HotM layout via nealisp), fishing helper, garden, dungeons (chest worth, win screen, solvers), world renderer
