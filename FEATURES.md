@@ -30,6 +30,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Etherwarp zoom (not checked in game)
 - Dwarven Mines emissary waypoints, hiding the far-away name tags they replace (not checked in game)
 - "Edit Gui Scale": overlay size, also shown in the position editor (not checked in game)
+- Scythe cutting area preview (not checked in game)
 - Tilling hoe area preview (not checked in game)
 - Streamer mode: lobby number hidden in chat and scoreboard (scoreboard not checked in game)
 - InfiniDirt Wand placement preview (not checked in game)

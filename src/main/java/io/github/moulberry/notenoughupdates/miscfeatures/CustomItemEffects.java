@@ -314,6 +314,10 @@ public class CustomItemEffects {
 		if (internal.startsWith("HOE_OF_GREAT") && cfg.enableWandOverlay && cfg.enableHoeOverlay && onPrivateIsland()) {
 			renderHoe(mc, bhr, internal);
 		}
+		if ((internal.equals("SAM_SCYTHE") || internal.equals("GARDEN_SCYTHE")) &&
+			cfg.enableWandOverlay && cfg.enableScytheOverlay && onPrivateIsland()) {
+			renderScythe(mc, bhr, internal.equals("SAM_SCYTHE") ? 1 : 2);
+		}
 		if (internal.equals("BLOCK_ZAPPER")) {
 			renderZapper(mc, bhr, cfg);
 		} else {
@@ -393,6 +397,31 @@ public class CustomItemEffects {
 	private static boolean isTillable(Minecraft mc, BlockPos pos) {
 		BlockState state = mc.level.getBlockState(pos);
 		return isDirtOrGrass(state) && (!state.is(Blocks.GRASS_BLOCK) || mc.level.getBlockState(pos.above()).isAir());
+	}
+
+	/** Herbes, feuilles et fleurs que la faux tenue va couper : un cube de 3x3x3 ou 5x5x5 autour du bloc vise. */
+	private static void renderScythe(Minecraft mc, BlockHitResult hit, int radius) {
+		if (hit == null || !isScytheBlock(mc.level.getBlockState(hit.getBlockPos()))) return;
+		for (int xOff = -radius; xOff <= radius; xOff++) {
+			for (int yOff = -radius; yOff <= radius; yOff++) {
+				for (int zOff = -radius; zOff <= radius; zOff++) {
+					BlockPos pos = hit.getBlockPos().offset(xOff, yOff, zOff);
+					if (isScytheBlock(mc.level.getBlockState(pos))) {
+						fill(boxOf(mc, pos).inflate(0.001), "0:100:178:34:34", false);
+					}
+				}
+			}
+		}
+	}
+
+	/** Les blocs du 1.8.9 : feuilles, petites et grandes fleurs, hautes herbes, fougeres et buissons morts. */
+	private static boolean isScytheBlock(BlockState state) {
+		var block = state.getBlock();
+		return block instanceof net.minecraft.world.level.block.LeavesBlock ||
+			block instanceof net.minecraft.world.level.block.FlowerBlock ||
+			block instanceof net.minecraft.world.level.block.TallGrassBlock ||
+			block instanceof net.minecraft.world.level.block.DoublePlantBlock ||
+			state.is(Blocks.DEAD_BUSH);
 	}
 
 	private static void renderDirtWand(Minecraft mc, BlockHitResult hit, String colour) {
