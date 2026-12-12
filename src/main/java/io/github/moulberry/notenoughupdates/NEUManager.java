@@ -231,46 +231,54 @@ public class NEUManager {
 					return false;
 				}
 
-				if (new File(configLocation, "repo").exists() && new File(configLocation, "repo/items").exists()) {
+				if (isRepoComplete(repoLocation)) {
 					if (currentCommitJSON != null && currentCommitJSON.get("sha").getAsString().equals(latestRepoCommit)) {
 						return false;
 					}
 				}
 
-				repoLocation.mkdirs();
-				File itemsZip = new File(repoLocation, "neu-items-master.zip");
-				try {
-					itemsZip.createNewFile();
-				} catch (IOException e) {
-					return false;
-				}
+// le nouveau depot est prepare a cote : l'ancien reste utilisable tant qu'il n'est pas complet
+File itemsZip = new File(configLocation, "neu-items-download.zip");
+File fresh = new File(configLocation, "repo.new");
+Utils.recursiveDelete(fresh);
 
-				URL url = new URL(neu.config.apiData.getDownloadUrl(latestRepoCommit));
-				URLConnection urlConnection = url.openConnection();
-				urlConnection.setConnectTimeout(15000);
-				urlConnection.setReadTimeout(30000);
+URL url = new URL(neu.config.apiData.getDownloadUrl(latestRepoCommit));
+URLConnection urlConnection = url.openConnection();
+urlConnection.setConnectTimeout(15000);
+urlConnection.setReadTimeout(30000);
 
-				Utils.recursiveDelete(repoLocation);
-				repoLocation.mkdirs();
-				try (InputStream is = urlConnection.getInputStream()) {
-					Files.copy(is, itemsZip.toPath(), StandardCopyOption.REPLACE_EXISTING);
-				} catch (IOException e) {
-					e.printStackTrace();
-					System.err.println("Failed to download NEU Repo! Please report this issue to the mod creator");
-					repoDownloadFailed = true;
-					return false;
-				}
+try (InputStream is = urlConnection.getInputStream()) {
+	Files.copy(is, itemsZip.toPath(), StandardCopyOption.REPLACE_EXISTING);
+} catch (IOException e) {
+	e.printStackTrace();
+	System.err.println("Failed to download NEU Repo! Please report this issue to the mod creator");
+	repoDownloadFailed = true;
+	return false;
+}
 
-				unzipIgnoreFirstFolder(itemsZip.getAbsolutePath(), repoLocation.getAbsolutePath());
+boolean unzipped = unzipIgnoreFirstFolder(itemsZip.getAbsolutePath(), fresh.getAbsolutePath());
+itemsZip.delete();
+if (!unzipped || !isRepoComplete(fresh)) {
+	Utils.recursiveDelete(fresh);
+	repoDownloadFailed = true;
+	return false;
+}
 
-				if (currentCommitJSON == null || !currentCommitJSON.get("sha").getAsString().equals(latestRepoCommit)) {
-					JsonObject newCurrentCommitJSON = new JsonObject();
-					newCurrentCommitJSON.addProperty("sha", latestRepoCommit);
-					try {
-						writeJson(newCurrentCommitJSON, new File(configLocation, "currentCommit.json"));
-					} catch (IOException ignored) {
-					}
-				}
+// sans ce fichier, un remplacement interrompu sera refait au prochain lancement
+new File(configLocation, "currentCommit.json").delete();
+Utils.recursiveDelete(repoLocation);
+if (!fresh.renameTo(repoLocation)) {
+	NotEnoughUpdates.LOGGER.error("[NEU] Impossible de remplacer le depot");
+	repoDownloadFailed = true;
+	return false;
+}
+
+JsonObject newCurrentCommitJSON = new JsonObject();
+newCurrentCommitJSON.addProperty("sha", latestRepoCommit);
+try {
+	writeJson(newCurrentCommitJSON, new File(configLocation, "currentCommit.json"));
+} catch (IOException ignored) {
+}
 			} catch (Exception e) {
 				e.printStackTrace();
 			}
@@ -749,7 +757,12 @@ public class NEUManager {
 		return new File(new File(repoLocation, "items"), internalName + ".json");
 	}
 
-	private static void unzipIgnoreFirstFolder(String zipFilePath, String destDir) {
+	private static boolean isRepoComplete(File repo) {
+		return new File(repo, "items").isDirectory() && new File(repo, "constants/enchants.json").isFile();
+	}
+
+	/** Faux si l'archive n'a pas pu etre extraite en entier. */
+	private static boolean unzipIgnoreFirstFolder(String zipFilePath, String destDir) {
 		File dir = new File(destDir);
 		// create output directory if it doesn't exist
 		if (!dir.exists()) dir.mkdirs();
@@ -788,7 +801,9 @@ public class NEUManager {
 			fis.close();
 		} catch (IOException e) {
 			e.printStackTrace();
+			return false;
 		}
+		return true;
 	}
 
 	private static boolean isInTree(File rootDirectory, File file) throws IOException {
