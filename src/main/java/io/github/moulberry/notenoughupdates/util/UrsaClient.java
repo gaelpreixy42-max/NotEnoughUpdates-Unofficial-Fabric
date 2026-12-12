@@ -98,15 +98,7 @@ public class UrsaClient {
 		CompletableFuture<T> future = new CompletableFuture<>();
 		executor.submit(() -> {
 			try {
-				try {
-					future.complete(perform(path, clazz));
-				} catch (Throwable ursaFailure) {
-					String key = hypixelKey();
-					String direct = key == null ? null : toHypixelUrl(path);
-					if (direct == null) throw ursaFailure;
-					NotEnoughUpdates.LOGGER.info("[NEU] Ursa indisponible ({}), repli sur l API Hypixel : {}", ursaFailure.toString(), direct.replaceAll("(uuid|player|profile)=.*", "$1=..."));
-					future.complete(performHypixel(direct, key, clazz));
-				}
+				future.complete(perform(path, clazz));
 			} catch (Throwable e) {
 				NotEnoughUpdates.LOGGER.warn("[NEU] Requete Ursa echouee ({}) : {}", path, e.toString());
 				future.completeExceptionally(e);
@@ -121,52 +113,6 @@ public class UrsaClient {
 
 	public CompletableFuture<String> getString(String path) {
 		return get(path, String.class);
-	}
-
-	private static String hypixelKey() {
-		var k = NotEnoughUpdates.INSTANCE.config.apiKey;
-		return k == null || k.apiKey == null || k.apiKey.isBlank() ? null : k.apiKey.trim();
-	}
-
-	/** Equivalent direct (API officielle Hypixel) d un chemin Ursa, ou null s il n y en a pas. */
-	private static String toHypixelUrl(String path) {
-		String p = path.startsWith("v1/hypixel/v2/") ? path.substring("v1/hypixel/v2/".length()) : null;
-		if (p == null) return null;
-		int slash = p.indexOf('/');
-		if (slash < 0) return null;
-		String kind = p.substring(0, slash), id = p.substring(slash + 1);
-		String base = "https://api.hypixel.net/v2/";
-		return switch (kind) {
-			case "profiles" -> base + "skyblock/profiles?uuid=" + id;
-			case "player" -> base + "player?uuid=" + id;
-			case "guild" -> base + "guild?player=" + id;
-			case "bingo" -> base + "skyblock/bingo?uuid=" + id;
-			case "museum" -> base + "skyblock/museum?profile=" + id;
-			case "garden" -> base + "skyblock/garden?profile=" + id;
-			case "status" -> base + "status?uuid=" + id;
-			default -> null;
-		};
-	}
-
-	@SuppressWarnings("unchecked")
-	private <T> T performHypixel(String url, String key, Class<T> clazz) throws Exception {
-		HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-		c.setConnectTimeout(15000);
-		c.setReadTimeout(30000);
-		c.setRequestProperty("User-Agent", "NotEnoughUpdates-Unofficial");
-		c.setRequestProperty("API-Key", key);
-		int code = c.getResponseCode();
-		if (code >= 400) throw new java.io.IOException("API Hypixel HTTP " + code + (code == 403 ? " (cle invalide ou expiree)" : code == 429 ? " (trop de requetes)" : ""));
-		try (InputStreamReader reader = new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8)) {
-			if (clazz == String.class) {
-				StringBuilder sb = new StringBuilder();
-				char[] buf = new char[8192];
-				int n;
-				while ((n = reader.read(buf)) > 0) sb.append(buf, 0, n);
-				return (T) sb.toString();
-			}
-			return GSON.fromJson(reader, clazz);
-		}
 	}
 
 	@SuppressWarnings("unchecked")

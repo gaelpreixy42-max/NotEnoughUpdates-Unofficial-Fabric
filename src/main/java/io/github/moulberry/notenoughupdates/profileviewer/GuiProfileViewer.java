@@ -574,7 +574,7 @@ public class GuiProfileViewer extends Screen {
 					);
 					if (profile != null && profile.loadError != null) {
 						Utils.drawStringCentered("§7" + profile.loadError, guiLeft + sizeX / 2f, guiTop + 116, true, 0);
-						Utils.drawStringCentered("§eServeur Ursa indisponible ? Utilise §a/neuapikey <cle>§e (developer.hypixel.net)", guiLeft + sizeX / 2f, guiTop + 130, true, 0);
+						Utils.drawStringCentered("§eUrsa server unavailable, please try again later.", guiLeft + sizeX / 2f, guiTop + 130, true, 0);
 					}
 					break;
 				case NO_SKYBLOCK:

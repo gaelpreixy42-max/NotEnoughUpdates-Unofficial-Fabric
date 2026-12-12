@@ -140,17 +140,6 @@ public class NeuUnofficialClient implements ClientModInitializer {
 			}
 		});
 
-		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) ->
-			dispatcher.register(ClientCommands.literal("neuapikey")
-				.then(ClientCommands.argument("cle", com.mojang.brigadier.arguments.StringArgumentType.word())
-					.executes(c -> {
-						var neu = io.github.moulberry.notenoughupdates.NotEnoughUpdates.INSTANCE;
-						neu.config.apiKey = new io.github.moulberry.notenoughupdates.options.NEUConfig.LegacyApiKey();
-						neu.config.apiKey.apiKey = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "cle");
-						neu.saveConfig();
-						neu.sendChatMessage("§aCle API Hypixel enregistree. Elle sert de repli quand Ursa est indisponible (profile viewer).");
-						return 1;
-					}))));
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> {
 			for (String n : new String[]{"pv", "neuprofile", "profileviewer"}) {
 				dispatcher.register(ClientCommands.literal(n)

@@ -462,15 +462,6 @@ public class NEUConfig extends Config {
 	public ApiData apiData = new ApiData();
 
 	@Expose
-	public LegacyApiKey apiKey = null;
-
-	public static class LegacyApiKey {
-		// Blame Ironmoon for this (still better than my idea tho)
-		@Expose
-		public String apiKey = null;
-	}
-
-	@Expose
 	public Hidden hidden = new Hidden();
 
 	public static class Hidden {
