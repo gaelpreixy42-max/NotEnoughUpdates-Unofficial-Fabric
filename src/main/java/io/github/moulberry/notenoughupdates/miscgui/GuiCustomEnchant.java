@@ -718,10 +718,7 @@ public class GuiCustomEnchant {
 
 	/** Un clic de l'utilisateur = un clic molette sur l'emplacement du serveur (aucun objet n'est deplace cote client). */
 	private void click(int slot) {
-		var mc = Minecraft.getInstance();
-		if (mc.gameMode != null && mc.player != null) {
-			mc.gameMode.handleContainerInput(screen.getMenu().containerId, slot, 2, ContainerInput.CLONE, mc.player);
-		}
+		io.github.moulberry.notenoughupdates.compat.ServerClick.left(screen.getMenu(), slot);
 	}
 
 	private void cancelAdding() {

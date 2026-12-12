@@ -4045,9 +4045,7 @@ public class GuiCustomHex {
 		var mc = Minecraft.getInstance();
 		if (mc.gameMode == null || mc.player == null || screen == null) return;
 		if (!confirmPrice(slot)) return;
-		boolean middle = mode == 3 || (mode == 0 && button == 0);
-		mc.gameMode.handleContainerInput(screen.getMenu().containerId, slot, middle ? 2 : button,
-			middle ? ContainerInput.CLONE : ContainerInput.PICKUP, mc.player);
+		io.github.moulberry.notenoughupdates.compat.ServerClick.left(screen.getMenu(), slot);
 	}
 
 	/** Alerte de prix du Hex : un second clic sur la meme case dans les 5 secondes confirme. */
