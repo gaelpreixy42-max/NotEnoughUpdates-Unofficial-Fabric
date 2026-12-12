@@ -52,7 +52,8 @@ public final class MinionHelperOverlay {
 	private static final Identifier BACKGROUND = Identifier.parse("notenoughupdates:minion_overlay.png");
 	private static final Identifier GREEN_CHECK = Identifier.parse("notenoughupdates:dungeon_map/green_check.png");
 	private static final Identifier WHITE_CHECK = Identifier.parse("notenoughupdates:dungeon_map/white_check.png");
-	private static final int[] ARROWS = {237, 110};
+	// a gauche du menu, pour ne pas gener la liste d'objets des autres mods
+	private static final int[] ARROWS = {-115, 110};
 	private static final int PER_PAGE = 7;
 
 	/** Une ligne du panneau : un minion, ou un texte avec son infobulle. */
@@ -64,6 +65,10 @@ public final class MinionHelperOverlay {
 	private static int cacheRevision = -1, totalPages = 0;
 	private static Object lastScreen;
 	private static boolean pressedShift = false, showFullCost = false;
+
+	private static int panelX(AbstractContainerScreen<?> gui) {
+		return gui.leftPos - 172;
+	}
 
 	public static boolean active(Object screen) {
 		var config = NotEnoughUpdates.INSTANCE.config;
@@ -126,10 +131,11 @@ public final class MinionHelperOverlay {
 	private static List<Line> lines() {
 		if (cache != null && cacheRevision == MinionData.revision) return cache;
 		cacheRevision = MinionData.revision;
+		boolean known = MinionData.profile != null;
 
 		Map<Minion, Double> prices = new LinkedHashMap<>();
 		MinionData.MINIONS.values().stream()
-			.filter(m -> !m.crafted && (m.meets || !filter) && m.name != null)
+			.filter(m -> !m.crafted && (!known || !filter || m.meets) && m.name != null)
 			.sorted(Comparator.comparing((Minion m) -> m.id))
 			.forEach(m -> prices.put(m, cost(m, true)));
 		List<Map.Entry<Minion, Double>> sorted = new ArrayList<>(prices.entrySet());
@@ -138,7 +144,14 @@ public final class MinionHelperOverlay {
 		page = Math.max(0, Math.min(page, totalPages - 1));
 
 		List<Line> out = new ArrayList<>();
-		out.add(new Line("§8" + sorted.size() + " " + (filter ? "craftable" : "total") + " minions", null, List.of()));
+		if (known) {
+			out.add(new Line("§8" + sorted.size() + " " + (filter ? "craftable" : "total") + " minions", null, List.of()));
+		} else {
+			int seen = MinionData.pagesSeen.size(), pages = MinionData.pageCount;
+			out.add(new Line("§8" + sorted.size() + " missing " + (seen < pages ? "§c(pages " + seen + "/" + pages + ")" : "minions"), null,
+				List.of("§cProfile API unavailable", "§7Crafted minions are read from this menu:",
+					"§7browse every page once.", "§7Requirements cannot be checked.")));
+		}
 
 		int need = MinionData.needForNextSlot;
 		if (need == -1) {
@@ -171,7 +184,7 @@ public final class MinionHelperOverlay {
 
 		for (int i = page * PER_PAGE; i < Math.min(sorted.size(), (page + 1) * PER_PAGE); i++) {
 			Minion minion = sorted.get(i).getKey();
-			out.add(new Line((minion.meets ? "§9" : "§c") + minion.name.replace(" Minion", "") + " " + minion.tier
+			out.add(new Line((!known || minion.meets ? "§9" : "§c") + minion.name.replace(" Minion", "") + " " + minion.tier
 				+ " §8- " + costFormat(minion, true).replace(" coins", ""), minion, null));
 		}
 		cache = out;
@@ -179,14 +192,13 @@ public final class MinionHelperOverlay {
 	}
 
 	private static List<Line> shown() {
-		if (MinionData.profile == null) return List.of(new Line("§cNo data found, try running /pv", null, List.of()));
 		if (MinionData.MINIONS.isEmpty()) return List.of(new Line("§cLoading...", null, List.of()));
 		return lines();
 	}
 
 	private static Line lineAt(AbstractContainerScreen<?> gui, double mx, double my) {
 		var font = Minecraft.getInstance().font;
-		int x = gui.leftPos + gui.imageWidth + 9;
+		int x = panelX(gui) + 5;
 		int y = gui.topPos + 5;
 		int i = 0;
 		for (Line line : shown()) {
@@ -207,7 +219,7 @@ public final class MinionHelperOverlay {
 			MinionData.requestProfile();
 		}
 		Utils.beginFrame(g);
-		int left = gui.leftPos + gui.imageWidth + 4;
+		int left = panelX(gui);
 		int top = gui.topPos;
 		List<Line> lines = shown();
 
@@ -218,7 +230,7 @@ public final class MinionHelperOverlay {
 		Utils.drawItemStack(ItemUtils.getCoinItemStack(instantBuy ? 10_000_000 : 100_000), left + 130, top + 106);
 
 		var font = Minecraft.getInstance().font;
-		int x = gui.leftPos + gui.imageWidth + 10;
+		int x = left + 6;
 		int y = top + 6;
 		int i = 0;
 		for (Line line : lines) {
@@ -242,7 +254,7 @@ public final class MinionHelperOverlay {
 			y += ++i == 3 ? 13 : 10;
 		}
 
-		if (MinionData.profile != null && totalPages > 0) {
+		if (totalPages > 0) {
 			ArrowPagesUtils.onDraw(gui.leftPos, gui.topPos, ARROWS, page, totalPages);
 		}
 	}
@@ -270,7 +282,7 @@ public final class MinionHelperOverlay {
 	}
 
 	private static boolean onButton(AbstractContainerScreen<?> gui, double mx, double my, int offset) {
-		double x = mx - (gui.leftPos + gui.imageWidth + 4 + offset - 3);
+		double x = mx - (panelX(gui) + offset - 3);
 		double y = my - (gui.topPos + 106);
 		return x > 0 && x < 16 && y > 0 && y < 16;
 	}
@@ -320,7 +332,7 @@ public final class MinionHelperOverlay {
 
 	private static String describe(Minion minion, Requirement requirement) {
 		boolean met = MinionData.meets(minion, requirement);
-		String colour = met ? "§a" : "§c";
+		String colour = MinionData.profile == null ? "§7" : met ? "§a" : "§c";
 		String what = requirement.what();
 		return switch (requirement.kind()) {
 			case COLLECTION -> "Collection: " + colour + what + " level " + requirement.level()
@@ -344,7 +356,7 @@ public final class MinionHelperOverlay {
 	// ---- saisie ----
 
 	public static boolean click(AbstractContainerScreen<?> gui, double mx, double my, int button) {
-		if (!active(gui) || MinionData.profile == null) return false;
+		if (!active(gui)) return false;
 		Line line = lineAt(gui, mx, my);
 		if (line != null) {
 			if (line.minion() != null) open(line.minion(), button);
@@ -362,7 +374,7 @@ public final class MinionHelperOverlay {
 			instantBuy = !instantBuy;
 		} else {
 			// le reste du panneau ne doit pas laisser tomber l'objet tenu
-			double x = mx - (gui.leftPos + gui.imageWidth + 4);
+			double x = mx - panelX(gui);
 			return x >= 0 && x < 168 && my >= gui.topPos && my < gui.topPos + 128;
 		}
 		page = 0;
@@ -397,7 +409,7 @@ public final class MinionHelperOverlay {
 
 	public static void onTooltip(ItemStack stack, List<Component> tooltip) {
 		var config = NotEnoughUpdates.INSTANCE.config;
-		if (config == null || !config.minionHelper.tooltip || MinionData.profile == null
+		if (config == null || !config.minionHelper.tooltip
 			|| !MinionData.inCraftedMinions(Minecraft.getInstance().gui.screen()) || tooltip.size() < 2) return;
 		String name = Utils.cleanColour(stack.getHoverName().getString());
 		if (!name.endsWith(" Minion") || tooltip.get(1).getString().contains("You haven't crafted this minion.")) return;

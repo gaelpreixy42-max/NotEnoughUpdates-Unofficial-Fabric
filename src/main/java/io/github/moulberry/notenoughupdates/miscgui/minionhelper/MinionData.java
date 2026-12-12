@@ -82,6 +82,10 @@ public final class MinionData {
 	public static final Map<String, Minion> MINIONS = new HashMap<>();
 	public static Profile profile;
 	public static int needForNextSlot = -1;
+	/** Pages du menu deja vues et nombre total, pour le mode sans profil. */
+	public static final java.util.Set<Integer> pagesSeen = new java.util.HashSet<>();
+	public static int pageCount = 1;
+	private static final Pattern PAGE = Pattern.compile("^\\((\\d+)/(\\d+)\\)");
 	/** Change a chaque mise a jour : le panneau se recalcule. */
 	public static int revision = 0;
 
@@ -121,6 +125,7 @@ public final class MinionData {
 			lastProfile = current;
 			profile = null;
 			needForNextSlot = -1;
+			pagesSeen.clear();
 			profileDirty = true;
 			localPelts = -1;
 			for (Minion minion : MINIONS.values()) {
@@ -415,6 +420,14 @@ public final class MinionData {
 	private static void readMenu(AbstractContainerScreen<?> gui) {
 		var menu = (ChestMenu) gui.getMenu();
 		int size = menu.getRowCount() * 9;
+		Matcher page = PAGE.matcher(gui.getTitle().getString().trim());
+		int number = 1;
+		if (page.find()) {
+			number = Integer.parseInt(page.group(1));
+			pageCount = Integer.parseInt(page.group(2));
+		}
+		// les objets arrivent apres l'ouverture : la page n'est comptee qu'une fois remplie
+		if (size > 10 && !menu.getSlot(10).getItem().isEmpty() && pagesSeen.add(number)) revision++;
 		if (size > 50) {
 			for (String line : lore(menu.getSlot(50).getItem())) {
 				Matcher matcher = NEXT_SLOT.matcher(Utils.cleanColour(line));
