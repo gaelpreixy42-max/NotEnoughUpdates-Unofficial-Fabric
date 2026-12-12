@@ -55,7 +55,7 @@ import java.util.regex.Pattern;
 
 /**
  * Effets d'objets : apercu du bloc d'etherwarp, treecapitator et block zapper.
- * Non porte : AOTE/Hyperion « smooth », zoom d'etherwarp (mixins de camera), Builder's Wand/Ruler.
+ * Teleportation adoucie (AOTE/AOTV/Leech, Hyperion, etherwarp). Non porte : zoom d'etherwarp, Builder's Wand/Ruler.
  */
 public class CustomItemEffects {
 	public static final CustomItemEffects INSTANCE = new CustomItemEffects();
@@ -76,6 +76,74 @@ public class CustomItemEffects {
 
 	public static void register() {
 		LevelRenderEvents.BEFORE_GIZMOS.register(INSTANCE::render);
+		net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
+			if (level.isClientSide() && hand == net.minecraft.world.InteractionHand.MAIN_HAND) INSTANCE.onUse(player.getMainHandItem());
+			return net.minecraft.world.InteractionResult.PASS;
+		});
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (level.isClientSide() && hand == net.minecraft.world.InteractionHand.MAIN_HAND) INSTANCE.onUse(player.getMainHandItem());
+			return net.minecraft.world.InteractionResult.PASS;
+		});
+	}
+
+	private static final Set<String> AOTE = Set.of("ASPECT_OF_THE_END", "ASPECT_OF_THE_VOID",
+		"ASPECT_OF_THE_LEECH_1", "ASPECT_OF_THE_LEECH_2", "ASPECT_OF_THE_LEECH_3");
+	private static final Set<String> WITHER_BLADES = Set.of("HYPERION", "VALKYRIE", "SCYLLA", "ASTRAEA");
+
+	/** Position affichee (pieds) pendant une teleportation adoucie, et temps de glissade restant. */
+	private Vec3 smoothPos = null;
+	private int smoothMillis = 0, smoothDuration = 0;
+	private long lastUse = 0, lastFrame = 0;
+
+	private static boolean hasShadowWarp(ItemStack held) {
+		var extra = io.github.moulberry.notenoughupdates.util.ItemUtils.extraAttributes(held);
+		return extra != null && extra.getListOrEmpty("ability_scroll").toString().contains("SHADOW_WARP_SCROLL");
+	}
+
+	private void onUse(ItemStack held) {
+		var mc = Minecraft.getInstance();
+		var neu = NotEnoughUpdates.INSTANCE;
+		if (mc.player == null || neu.config == null || !mc.options.getCameraType().isFirstPerson()) return;
+		String internal = neu.manager.getInternalNameForItem(held);
+		if (internal == null) return;
+		var cfg = neu.config.itemOverlays;
+		boolean aote = cfg.enableSmoothAOTE && AOTE.contains(internal);
+		boolean hyperion = cfg.enableSmoothHyperion && WITHER_BLADES.contains(internal) && hasShadowWarp(held);
+		if (!usingEtherwarp && !aote && !hyperion) return;
+		smoothDuration = usingEtherwarp ? cfg.smoothTpMillisEtherwarp : cfg.smoothTpMillis;
+		if (smoothDuration <= 0) return;
+		lastUse = System.currentTimeMillis();
+		if (smoothPos == null) smoothPos = mc.player.position();
+	}
+
+	/** Le serveur vient de deplacer le joueur : on lance la glissade si un objet de teleportation a ete utilise. */
+	public void onServerTeleport() {
+		if (smoothPos != null) smoothMillis = Math.min(smoothDuration * 2, smoothMillis + Math.min(300, smoothDuration));
+	}
+
+	/** Appele a chaque image : position des yeux a utiliser pour la camera, ou null hors teleportation. */
+	public Vec3 smoothCameraPosition() {
+		var mc = Minecraft.getInstance();
+		long now = System.currentTimeMillis();
+		int delta = (int) Math.min(1000, now - lastFrame);
+		lastFrame = now;
+		if (mc.player == null || mc.level == null) smoothPos = null;
+		if (smoothPos == null || (smoothMillis <= 0 && now - lastUse > 1000)) {
+			smoothPos = null;
+			smoothMillis = 0;
+			return null;
+		}
+		if (smoothMillis <= 0) {
+			smoothPos = mc.player.position();
+			return null;
+		}
+		int step = Math.min(delta, smoothMillis);
+		smoothPos = smoothPos.lerp(mc.player.position(), step / (double) smoothMillis);
+		smoothMillis -= step;
+		if (!mc.level.getBlockState(BlockPos.containing(smoothPos)).isAir()) {
+			smoothPos = new Vec3(smoothPos.x, Math.ceil(smoothPos.y), smoothPos.z);
+		}
+		return smoothPos.add(0, mc.player.getEyeHeight(), 0);
 	}
 
 	private static boolean onPrivateIsland() {

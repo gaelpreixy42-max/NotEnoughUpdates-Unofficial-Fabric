@@ -27,7 +27,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Whole configuration saved on exit, every 2 minutes, and backed up at startup
 
 ### Not ported / removed
-Dungeon map, cosmetic capes (removed on purpose, person-specific content), Equipment HUD (option removed), smooth AOTE/Hyperion and etherwarp zoom,
+Dungeon map, cosmetic capes (removed on purpose, person-specific content), Equipment HUD (option removed), etherwarp zoom,
 Builder's Wand/Ruler, emissary labels, WitherCloakChanger, IQTest, wkhtmltoimage wiki renderer, tab-list task queue, developer panes,
 the original auto-updater, a few mob 3D modifiers (riding, charged, wither data, horse), GUI-scale option in the position editor,
 pronouns in the profile viewer, streamer-mode scoreboard filter.
