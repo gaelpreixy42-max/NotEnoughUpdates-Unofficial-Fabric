@@ -101,6 +101,8 @@ public class GuiPositionEditor extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseXRaw, int mouseYRaw, float partialTicks) {
 		Utils.beginFrame(g);
 		g.fill(0, 0, width, height, 0x80101010);
+		// l'editeur montre les overlays a la meme echelle que sur le HUD
+		Utils.pushGuiScale(Utils.hudScale());
 		GuiScale scaled = Utils.peekGuiScale();
 		int mouseX = Utils.scaleMouse(mouseXRaw);
 		int mouseY = Utils.scaleMouse(mouseYRaw);
@@ -125,14 +127,15 @@ public class GuiPositionEditor extends Screen {
 		}
 		Utils.drawStringCentered("Position Editor", scaled.getScaledWidth() / 2, 8, true, 0xffffff);
 		Utils.drawStringCentered("R to Reset - Arrow keys/mouse to move", scaled.getScaledWidth() / 2, 18, true, 0xffffff);
+		Utils.pushGuiScale(-1);
 	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		if (InputCompat.button(event) == 0) {
-			GuiScale scaled = Utils.peekGuiScale();
-			int mouseX = Utils.scaleMouse(event.x());
-			int mouseY = Utils.scaleMouse(event.y());
+			GuiScale scaled = Utils.hudGuiScale();
+			int mouseX = (int) (event.x() * scaled.getScaledWidth() / width);
+			int mouseY = (int) (event.y() * scaled.getScaledHeight() / height);
 			for (int i = positions.size() - 1; i >= 0; i--) {
 				Position position = positions.get(i);
 				int elementHeight = elementHeights.get(i);
@@ -165,7 +168,7 @@ public class GuiPositionEditor extends Screen {
 			Position position = positions.get(clickedPos);
 			int elementHeight = elementHeights.get(clickedPos);
 			int elementWidth = elementWidths.get(clickedPos);
-			GuiScale scaled = Utils.peekGuiScale();
+			GuiScale scaled = Utils.hudGuiScale();
 			if (key == 82) { // R
 				position.set(originalPositions.get(clickedPos));
 			} else if (!position.getClicked()) {

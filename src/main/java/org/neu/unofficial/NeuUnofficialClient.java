@@ -69,7 +69,7 @@ public class NeuUnofficialClient implements ClientModInitializer {
 				if (!NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard()) return;
 				var utils = io.github.moulberry.notenoughupdates.util.Utils.class;
 				io.github.moulberry.notenoughupdates.util.Utils.beginFrame(graphics);
-				io.github.moulberry.notenoughupdates.util.Utils.pushGuiScale(NotEnoughUpdates.INSTANCE.config.locationedit.guiScale);
+				io.github.moulberry.notenoughupdates.util.Utils.pushGuiScale(io.github.moulberry.notenoughupdates.util.Utils.hudScale());
 				for (var overlay : io.github.moulberry.notenoughupdates.overlays.OverlayManager.textOverlays) {
 					final Class<?> c = overlay.getClass();
 					if (io.github.moulberry.notenoughupdates.overlays.OverlayManager.dontRenderOverlay.stream().anyMatch(d -> d != null && d.isAssignableFrom(c))) continue;

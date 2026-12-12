@@ -621,7 +621,7 @@ public class PetInfoOverlay extends TextOverlay {
 				getAnimatedSkin(stack, currentPet);
 				GlStateManager.enableDepth();
 				GlStateManager.pushMatrix();
-				Utils.pushGuiScale(NotEnoughUpdates.INSTANCE.config.locationedit.guiScale);
+				Utils.pushGuiScale(io.github.moulberry.notenoughupdates.util.Utils.hudScale());
 
 				if (firstPetLines == 1) y -= 9;
 				if (firstPetLines == 2) y -= 3;
@@ -646,7 +646,7 @@ public class PetInfoOverlay extends TextOverlay {
 					getAnimatedSkin(stack, currentPet2);
 					GlStateManager.enableDepth();
 					GlStateManager.pushMatrix();
-					Utils.pushGuiScale(NotEnoughUpdates.INSTANCE.config.locationedit.guiScale);
+					Utils.pushGuiScale(io.github.moulberry.notenoughupdates.util.Utils.hudScale());
 
 					if (secondPetLines == 1) y -= 9;
 					if (secondPetLines == 2) y -= 3;
@@ -686,7 +686,7 @@ public class PetInfoOverlay extends TextOverlay {
 
 					GlStateManager.enableDepth();
 					GlStateManager.pushMatrix();
-					Utils.pushGuiScale(NotEnoughUpdates.INSTANCE.config.locationedit.guiScale);
+					Utils.pushGuiScale(io.github.moulberry.notenoughupdates.util.Utils.hudScale());
 					GlStateManager.translate(x + 77, y + (10 * counter) + 2 - backgroundOffset, 0);
 					Utils.drawItemStack(stack, 0, 0);
 					Utils.pushGuiScale(0);
@@ -718,7 +718,7 @@ public class PetInfoOverlay extends TextOverlay {
 
 					GlStateManager.enableDepth();
 					GlStateManager.pushMatrix();
-					Utils.pushGuiScale(NotEnoughUpdates.INSTANCE.config.locationedit.guiScale);
+					Utils.pushGuiScale(io.github.moulberry.notenoughupdates.util.Utils.hudScale());
 					GlStateManager.translate(x + 77, y + (10 * counter) + 2 - backgroundOffset, 0);
 					Utils.drawItemStack(stack, 0, 0);
 					Utils.pushGuiScale(0);

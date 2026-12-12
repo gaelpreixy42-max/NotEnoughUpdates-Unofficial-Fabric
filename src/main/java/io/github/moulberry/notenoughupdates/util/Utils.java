@@ -104,6 +104,21 @@ public class Utils {
 		return scaleFor(guiScales.isEmpty() ? windowScale() : guiScales.peek());
 	}
 
+	/**
+	 * Echelle des overlays choisie par « Edit Gui Scale », pour pushGuiScale (0 = celle du jeu). Comme en 1.8.9, elle
+	 * est limitee a ce que la fenetre permet ; « Auto » prend la plus grande possible.
+	 */
+	public static int hudScale() {
+		int setting = io.github.moulberry.notenoughupdates.NotEnoughUpdates.INSTANCE.config.locationedit.guiScale;
+		return setting == 0 ? 0 : Minecraft.getInstance().getWindow().calculateScale(setting == 4 ? 0 : setting, false);
+	}
+
+	/** Dimensions de l'ecran a l'echelle des overlays. */
+	public static GuiScale hudGuiScale() {
+		int scale = hudScale();
+		return scaleFor(scale == 0 ? windowScale() : scale);
+	}
+
 	public static GuiScale pushGuiScale(int scale) {
 		if (scale < 0) {
 			if (!guiScales.isEmpty()) guiScales.pop();
