@@ -24,7 +24,6 @@ import io.github.moulberry.notenoughupdates.ItemPriceInformation;
 import io.github.moulberry.notenoughupdates.NotEnoughUpdates;
 import io.github.moulberry.notenoughupdates.listener.ItemTooltipExtras;
 import io.github.moulberry.notenoughupdates.listener.RngMeterTooltip;
-import io.github.moulberry.notenoughupdates.listener.TooltipBorder;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import io.github.moulberry.notenoughupdates.util.Utils;
@@ -95,7 +94,6 @@ public final class NeuTooltipEvents {
 			for (int i = before; i < text.size(); i++) lines.add(Utils.legacy(text.get(i)));
 			}
 			if (skyblock && !lines.isEmpty()) {
-				TooltipBorder.capture(lines.get(0));
 				ItemTooltipExtras.scroll(lines);
 			}
 		});

@@ -229,26 +229,6 @@ public class TooltipTweaks {
 
 	@Expose
 	@ConfigOption(
-		name = "Tooltip Border Colours",
-		desc = "Make the borders of tooltips match the rarity of the item (NEU Tooltips Only)"
-	)
-	@ConfigEditorBoolean
-	public boolean tooltipBorderColours = true;
-
-	@Expose
-	@ConfigOption(
-		name = "Tooltip Border Opacity",
-		desc = "Change the opacity of the rarity highlight (NEU Tooltips Only)"
-	)
-	@ConfigEditorSlider(
-		minValue = 0f,
-		maxValue = 255f,
-		minStep = 1f
-	)
-	public int tooltipBorderOpacity = 200;
-
-	@Expose
-	@ConfigOption(
 		name = "Power Stone Stats",
 		desc = "Show your real magical power and real stat increase on power stones"
 	)

@@ -9,7 +9,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 ### Item list and overlay (Ported)
 - Item panel with search (name/lore/ids, operators), sort by alphabetical / rarity / value, category filters (weapon, armor, accessory, pet, mob, all)
 - Item tooltips with BIN / bazaar / auction-average prices (BIN falls back to the public Hypixel auctions API if the NEU price server is down)
-- Tooltip extras: NPC sell price, price info on auction items, pet XP, gemstone and reforge stone stats, missing enchants, essence shop prices, RNG meter details, tooltip scrolling, rarity-coloured borders (not checked in game)
+- Tooltip extras: NPC sell price, price info on auction items, pet XP, gemstone and reforge stone stats, missing enchants, essence shop prices, RNG meter details, tooltip scrolling (not checked in game)
 - Recipe viewer: crafting, forge, trade, mob drops (3D mob + panorama background), NPC shop, kat, essence, wiki links, usage/recipe browsing
 - Resource-pack item models in the list (official Hypixel SkyBlock pack not bundled; installed packs are used in pack order)
 - Toolbar, quick commands, quick-command buttons, navigation Prev/Next
