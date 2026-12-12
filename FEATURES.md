@@ -25,6 +25,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Wardrobe keybinds, price graph (needs the external server), bazaar/auction-house tweaks, recipe tweaks
 - Mining (Dwarven overlay, HotM layout via nealisp), fishing helper, garden, dungeons (chest worth, win screen, solvers), world renderer
 - Fairy soul finder and waypoint tracking
+- 3D mob previews with riders, charged creepers, wither states and horse variants (not checked in game)
 - Missing tab-list widget helper: notification and arrows in the Tablist Widgets menu (not checked in game)
 - Etherwarp zoom (not checked in game)
 - Dwarven Mines emissary waypoints, hiding the far-away name tags they replace (not checked in game)
@@ -36,7 +37,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 ### Not ported / removed
 Museum helper, custom 1.8-style tooltip rendering, tooltip GUI scale, dungeon map, cosmetic capes (removed on purpose, person-specific content), Equipment HUD (option removed), 
 IQTest, wkhtmltoimage wiki renderer, developer panes,
-the original auto-updater, a few mob 3D modifiers (riding, charged, wither data, horse), GUI-scale option in the position editor,
+the original auto-updater, GUI-scale option in the position editor,
 pronouns in the profile viewer, streamer-mode scoreboard filter.
 
 ## SkyBlock Better Safari (SBBS, built in; MIT)

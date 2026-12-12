@@ -26,6 +26,12 @@ import io.github.moulberry.notenoughupdates.NotEnoughUpdates;
 import io.github.moulberry.notenoughupdates.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.Creeper;
+import org.neu.unofficial.mixin.ArmorStandSmallInvoker;
+import org.neu.unofficial.mixin.CreeperPoweredAccessor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.AgeableMob;
@@ -50,8 +56,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Port allege d'EntityViewer : construit une entite d'affichage (type + modificateurs equipment/age/name)
- * et la dessine dans l'interface avec le rendu vanilla du menu inventaire.
+ * Port d'EntityViewer : construit une entite d'affichage (type + modificateurs) et la dessine dans l'interface avec le rendu vanilla du menu inventaire.
  */
 public class EntityViewer {
 	private static final Map<String, EntityType<?>> VALID = new HashMap<>();
@@ -123,6 +128,7 @@ public class EntityViewer {
 			String snake = name.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase();
 			type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.withDefaultNamespace(snake)).orElse(null);
 		}
+		if (type == EntityTypes.HORSE) type = horseType(modifiers);
 		var level = Minecraft.getInstance().level;
 		if (type == null || level == null) return null;
 		try {
@@ -151,11 +157,103 @@ public class EntityViewer {
 				boolean baby = info.has("baby") && info.get("baby").getAsBoolean();
 				if (entity instanceof AgeableMob a) a.setBaby(baby);
 				else if (entity instanceof Zombie z) z.setBaby(baby);
+				else if (entity instanceof net.minecraft.world.entity.decoration.ArmorStand a) ((ArmorStandSmallInvoker) a).neu$setSmall(baby);
 			}
-			case "invisible" -> entity.setInvisible(true);
+			case "invisible" -> entity.setInvisible(!info.has("invisible") || info.get("invisible").getAsBoolean());
 			case "playerdata" -> applySkin(entity, info);
 			case "name" -> entity.setCustomName(LegacyText.toComponent(info.get("name").getAsString()));
-			default -> { /* riding, charged, witherdata, horse, playerdata, invisible : non portes */ }
+			case "charged" -> {
+				if (entity instanceof Creeper c) c.getEntityData().set(CreeperPoweredAccessor.neu$powered(), true);
+			}
+			case "witherdata" -> {
+				if (entity instanceof WitherBoss w) {
+					if (info.has("tiny")) w.setInvulnerableTicks(info.get("tiny").getAsBoolean() ? 800 : 0);
+					if (info.has("armored")) w.setHealth(info.get("armored").getAsBoolean() ? 1 : w.getMaxHealth());
+				}
+			}
+			case "horse" -> applyHorse(entity, info);
+			case "riding" -> addRider(entity, info);
+			default -> {
+			}
+		}
+	}
+
+	/** Cavalier de chaque monture, et cavaliers a dessiner avec un etat de rendu. */
+	private static final Map<LivingEntity, LivingEntity> RIDERS = new java.util.WeakHashMap<>();
+	private static final Map<EntityRenderState, List<Rider>> RIDER_STATES = new java.util.WeakHashMap<>();
+	private static List<Rider> pendingRiders = null;
+
+	private record Rider(EntityRenderState state, double height) {}
+
+	private static void addRider(LivingEntity vehicle, JsonObject info) {
+		if (!info.has("entity")) return;
+		List<JsonObject> modifiers = new java.util.ArrayList<>();
+		if (info.has("modifiers")) for (JsonElement e : info.getAsJsonArray("modifiers")) modifiers.add(e.getAsJsonObject());
+		LivingEntity rider = constructEntity(info.get("entity").getAsString(), modifiers);
+		if (rider == null) return;
+		// comme l'original : un second « riding » monte sur le cavalier precedent
+		LivingEntity top = vehicle;
+		while (RIDERS.containsKey(top)) top = RIDERS.get(top);
+		rider.startRiding(top, true, false);
+		RIDERS.put(top, rider);
+	}
+
+	/** Hauteur des pieds du cavalier au-dessus de ceux de la monture. */
+	private static double seat(LivingEntity vehicle, LivingEntity rider) {
+		return vehicle.getPassengerRidingPosition(rider).y - vehicle.getY() - rider.getVehicleAttachmentPoint(vehicle).y;
+	}
+
+	private static net.minecraft.world.entity.EntityType<?> horseType(List<JsonObject> modifiers) {
+		for (JsonObject modifier : modifiers) {
+			if (!modifier.has("kind")) continue;
+			return switch (modifier.get("kind").getAsString()) {
+				case "skeleton" -> EntityTypes.SKELETON_HORSE;
+				case "zombie" -> EntityTypes.ZOMBIE_HORSE;
+				case "mule" -> EntityTypes.MULE;
+				case "donkey" -> EntityTypes.DONKEY;
+				default -> EntityTypes.HORSE;
+			};
+		}
+		return EntityTypes.HORSE;
+	}
+
+	private static void applyHorse(LivingEntity entity, JsonObject info) {
+		if (info.has("armor") && !info.get("armor").isJsonNull()) {
+			var armor = switch (info.get("armor").getAsString()) {
+				case "iron" -> Items.IRON_HORSE_ARMOR;
+				case "golden" -> Items.GOLDEN_HORSE_ARMOR;
+				case "diamond" -> Items.DIAMOND_HORSE_ARMOR;
+				default -> null;
+			};
+			if (armor != null) entity.setItemSlot(EquipmentSlot.BODY, new ItemStack(armor));
+		}
+		if (info.has("saddled") && info.get("saddled").getAsBoolean()) entity.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+	}
+
+	/** Appele quand l'etat de rendu de la monture est envoye a l'interface. */
+	public static void attachRiders(EntityRenderState state) {
+		if (pendingRiders != null) RIDER_STATES.put(state, pendingRiders);
+		pendingRiders = null;
+	}
+
+	/** Appele apres le dessin de la monture, dans la meme image. */
+	public static void renderRiders(net.minecraft.client.renderer.state.gui.pip.GuiEntityRenderState gui,
+									com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.SubmitNodeCollector collector) {
+		List<Rider> riders = RIDER_STATES.get(gui.renderState());
+		if (riders == null) return;
+		var camera = new net.minecraft.client.renderer.state.level.CameraRenderState();
+		if (gui.overrideCameraAngle() != null) {
+			camera.orientation = gui.overrideCameraAngle().conjugate(new org.joml.Quaternionf()).rotateY((float) Math.PI);
+		}
+		for (Rider rider : riders) {
+			// le cavalier regarde dans la meme direction que la monture
+			if (gui.renderState() instanceof LivingEntityRenderState from && rider.state() instanceof LivingEntityRenderState to) {
+				to.bodyRot = from.bodyRot;
+				to.yRot = from.yRot;
+				to.xRot = from.xRot;
+			}
+			rider.state().lightCoords = gui.renderState().lightCoords;
+			Minecraft.getInstance().getEntityRenderDispatcher().submit(rider.state(), camera, 0, rider.height(), 0, pose, collector);
 		}
 	}
 
@@ -187,6 +285,7 @@ public class EntityViewer {
 			}
 			JsonObject profile = new JsonObject();
 			profile.addProperty("texture", skinId.toString());
+			if (info.has("slim")) profile.addProperty("model", info.get("slim").getAsBoolean() ? "slim" : "wide");
 			var parsed = net.minecraft.world.item.component.ResolvableProfile.CODEC
 				.parse(com.mojang.serialization.JsonOps.INSTANCE, profile).result();
 			parsed.ifPresent(p -> {
@@ -245,11 +344,26 @@ public class EntityViewer {
 		if (player != null) entity.tickCount = player.tickCount;
 		float h = Math.max(entity.getBbHeight(), 0.1f);
 		float w = Math.max(entity.getBbWidth(), 0.1f);
+		float own = h;
+		List<Rider> riders = new java.util.ArrayList<>();
+		double seat = 0;
+		for (LivingEntity below = entity, rider = RIDERS.get(entity); rider != null; below = rider, rider = RIDERS.get(rider)) {
+			seat += seat(below, rider);
+			rider.tickCount = entity.tickCount;
+			@SuppressWarnings("unchecked")
+			var renderer = (net.minecraft.client.renderer.entity.EntityRenderer<LivingEntity, ?>) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(rider);
+			EntityRenderState state = renderer.createRenderState(rider, 1);
+			state.shadowPieces.clear();
+			state.nameTag = null;
+			riders.add(new Rider(state, seat));
+			h = Math.max(h, (float) seat + rider.getBbHeight());
+		}
+		pendingRiders = riders.isEmpty() ? null : riders;
 		int scale = (int) Math.max(5, Math.min(40, 60f / Math.max(h, w)));
 		int halfH = (int) (h * scale / 2);
 		int cy = posY - halfH;
 		InventoryScreen.extractEntityInInventoryFollowsMouse(
-			Utils.graphics(), posX - 40, cy - halfH - 4, posX + 40, cy + halfH + 4, scale, 0.0625f, mouseX, mouseY, entity
+			Utils.graphics(), posX - 40, cy - halfH - 4, posX + 40, cy + halfH + 4, scale, 0.0625f + (h - own) / 2, mouseX, mouseY, entity
 		);
 		} catch (Throwable t) {
 			// Un rendu 3D qui echoue (mod tiers, entite invalide) ne doit jamais faire planter le jeu : on arrete de dessiner cette entite.
