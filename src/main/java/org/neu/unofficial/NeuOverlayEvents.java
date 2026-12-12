@@ -200,6 +200,16 @@ public final class NeuOverlayEvents {
 					io.github.moulberry.notenoughupdates.miscgui.InventoryButtonsHandler.mouseClick(container, e.x(), e.y(), true)) {
 					return false;
 				}
+				// menus ameliores : un clic sur le decor devient un clic molette, sans rien prendre sur le curseur (comme l'original)
+				var pane = container.hoveredSlot;
+				if (pane != null && io.github.moulberry.notenoughupdates.miscfeatures.BetterContainers.isOverriding(container)
+					&& io.github.moulberry.notenoughupdates.miscfeatures.BetterContainers.isBlankStack(pane.getItem())
+					&& container.getMenu().getCarried().isEmpty() && io.github.moulberry.notenoughupdates.compat.InputCompat.button(e) < 2) {
+					Minecraft client = Minecraft.getInstance();
+					client.gameMode.handleContainerInput(container.getMenu().containerId, pane.index, 2,
+						net.minecraft.world.inventory.ContainerInput.CLONE, client.player);
+					return false;
+				}
 				Mouse.setPosition(e.x(), e.y());
 				Mouse.setButtonEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.button(e), true);
 				updateFocus(container, overlay, e.x(), e.y());

@@ -37,7 +37,8 @@ import java.util.Map;
 public final class InputCompat {
 	private InputCompat() {}
 
-	public static final boolean SDL = hasField("MOUSE_BUTTON_LEFT");
+	/** Vrai a partir de 26.3 (SDL3). La 26.2 a deja MOUSE_BUTTON_LEFT : on regarde le type de touche, renomme en 26.3. */
+	public static final boolean SDL = java.util.Arrays.stream(InputConstants.Type.values()).anyMatch(t -> t.name().equals("KEYBOARD"));
 	private static final Map<Integer, Integer> NATIVE_TO_GLFW = new HashMap<>();
 	private static final Map<Integer, Integer> GLFW_TO_NATIVE = new HashMap<>();
 
@@ -66,15 +67,6 @@ public final class InputCompat {
 			case "KEY_PAGEDOWN" -> "KEY_NEXT";
 			default -> name;
 		};
-	}
-
-	private static boolean hasField(String name) {
-		try {
-			InputConstants.class.getField(name);
-			return true;
-		} catch (NoSuchFieldException e) {
-			return false;
-		}
 	}
 
 	/** Touche d'un evenement clavier, en code GLFW. */

@@ -18,6 +18,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 ### Menus and overlays (Ported / Partial)
 - Storage GUI overlay (Ender Chest and backpacks, persisted between sessions)
 - Custom Enchantment Table GUI (search, sorting, level picker), custom Hex GUI (modifiers, enchantments, gemstones, overpay warning), enchanting solvers (Chronomatron, Ultrasequencer, Superpairs), improved SB menus, calendar overlay, trade menu
+- Improved SkyBlock menus (redrawn chest background, buttons and toggles)
 - Skill, todo and slayer overlays; pet overlay; accessory bag overlay; museum helper; minion helper and minion overlay
 - Wardrobe keybinds, price graph (needs the external server), bazaar/auction-house tweaks, recipe tweaks
 - Mining (Dwarven overlay, HotM layout via nealisp), fishing helper, garden, dungeons (chest worth, win screen, solvers), world renderer
