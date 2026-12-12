@@ -91,13 +91,11 @@ public final class InventoryButtonsHandler {
 		for (NEUConfig.InventoryButton button : buttons) {
 			if (!button.isActive()) continue;
 			if (button.playerInvOnly && !(gui instanceof InventoryScreen)) continue;
-			int x = gui.leftPos + button.x + (button.anchorRight ? gui.imageWidth : 0);
-			int y = gui.topPos + button.y + (button.anchorBottom ? gui.imageHeight : 0);
-			if (AccessoryBagOverlay.active(gui) && x + 18 > gui.leftPos + gui.imageWidth && y < gui.topPos + 128
-				&& y + 18 > gui.topPos) {
-				x += 197;
-			}
-			accept.accept(button, new Rect(x, y, 18, 18));
+			accept.accept(button, new Rect(
+				gui.leftPos + button.x + (button.anchorRight ? gui.imageWidth : 0),
+				gui.topPos + button.y + (button.anchorBottom ? gui.imageHeight : 0),
+				18, 18
+			));
 		}
 	}
 
