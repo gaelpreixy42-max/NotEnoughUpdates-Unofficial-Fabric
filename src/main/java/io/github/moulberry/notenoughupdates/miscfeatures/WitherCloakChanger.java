@@ -108,7 +108,7 @@ public class WitherCloakChanger {
 			float x2 = (float) (player.x + cos * (width / 2) + sin * z - camera.x);
 			float z2 = (float) (player.z - sin * (width / 2) + cos * z - camera.z);
 			float bottom = (float) (player.y - camera.y), top = bottom + (float) height;
-			context.submitNodeCollector().submitCustomGeometry(stack, RenderTypes.entityTranslucentEmissive(SHIELD), (pose, buffer) -> {
+			context.submitNodeCollector().submitCustomGeometry(stack, RenderTypes.entityTranslucent(SHIELD), (pose, buffer) -> {
 				vertex(buffer, pose, x1, top, z1, 0, 0);
 				vertex(buffer, pose, x2, top, z2, 1, 0);
 				vertex(buffer, pose, x2, bottom, z2, 1, 1);
