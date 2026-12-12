@@ -91,11 +91,14 @@ public final class InventoryButtonsHandler {
 		for (NEUConfig.InventoryButton button : buttons) {
 			if (!button.isActive()) continue;
 			if (button.playerInvOnly && !(gui instanceof InventoryScreen)) continue;
-			accept.accept(button, new Rect(
-				gui.leftPos + button.x + (button.anchorRight ? gui.imageWidth : 0),
-				gui.topPos + button.y + (button.anchorBottom ? gui.imageHeight : 0),
-				18, 18
-			));
+			int x = gui.leftPos + button.x + (button.anchorRight ? gui.imageWidth : 0);
+			int y = gui.topPos + button.y + (button.anchorBottom ? gui.imageHeight : 0);
+			// les boutons recouverts par le panneau du Minion Helper sont pousses a sa droite
+			int right = gui.leftPos + gui.imageWidth;
+			if (io.github.moulberry.notenoughupdates.miscgui.minionhelper.MinionHelperOverlay.active(gui) && x + 18 > right && x < right + 172 && y + 18 > gui.topPos && y < gui.topPos + 128) {
+				x += 172;
+			}
+			accept.accept(button, new Rect(x, y, 18, 18));
 		}
 	}
 

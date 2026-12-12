@@ -97,6 +97,7 @@ public class NeuUnofficialClient implements ClientModInitializer {
 			if (!overlay) NotEnoughUpdates.INSTANCE.navigation.onChatMessage(message.getString());
 			if (!overlay) io.github.moulberry.notenoughupdates.listener.ChatListener.onChatMessage(org.neu.unofficial.util.LegacyText.toLegacy(message));
 			if (!overlay) io.github.moulberry.notenoughupdates.overlays.EquipmentOverlay.INSTANCE.onChat(message.getString());
+			if (!overlay) io.github.moulberry.notenoughupdates.miscgui.minionhelper.MinionData.onChat(message.getString());
 		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -107,6 +108,7 @@ public class NeuUnofficialClient implements ClientModInitializer {
 			io.github.moulberry.notenoughupdates.miscfeatures.FishingHelper.getInstance().tick();
 			io.github.moulberry.notenoughupdates.miscfeatures.EnchantingSolvers.tick();
 			io.github.moulberry.notenoughupdates.miscfeatures.PowerStoneStatsDisplay.tick();
+			io.github.moulberry.notenoughupdates.miscgui.minionhelper.MinionData.tick();
 			io.github.moulberry.notenoughupdates.miscfeatures.MiningStuff.tick();
 			io.github.moulberry.notenoughupdates.miscfeatures.CrystalMetalDetectorSolver.tick();
 			io.github.moulberry.notenoughupdates.miscfeatures.CrystalOverlay.tick();

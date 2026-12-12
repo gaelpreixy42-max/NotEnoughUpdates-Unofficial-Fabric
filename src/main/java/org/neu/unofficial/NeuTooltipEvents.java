@@ -71,6 +71,7 @@ public final class NeuTooltipEvents {
 			if (neu == null || neu.manager == null || neu.config == null) return;
 			String internalName = neu.manager.getInternalNameForItem(stack);
 			if (internalName == null) return;
+			io.github.moulberry.notenoughupdates.miscgui.minionhelper.MinionHelperOverlay.onTooltip(stack, lines);
 			boolean skyblock = neu.hasSkyblockScoreboard();
 			if (skyblock) {
 				try {

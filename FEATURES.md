@@ -21,7 +21,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Custom Enchantment Table GUI (search, sorting, level picker), custom Hex GUI (modifiers, enchantments, gemstones, overpay warning), enchanting solvers (Chronomatron, Ultrasequencer, Superpairs), improved SB menus, calendar overlay, trade menu
 - Custom Wither Cloak shields
 - Improved SkyBlock menus (redrawn chest background, buttons and toggles)
-- Skill, todo and slayer overlays; pet overlay; minion helper and minion overlay
+- Skill, todo and slayer overlays; pet overlay; minion helper (not checked in game) and minion overlay
 - Wardrobe keybinds, price graph (needs the external server), bazaar/auction-house tweaks, recipe tweaks
 - Mining (Dwarven overlay, HotM layout via nealisp), fishing helper, garden, dungeons (chest worth, win screen, solvers), world renderer
 - Fairy soul finder and waypoint tracking

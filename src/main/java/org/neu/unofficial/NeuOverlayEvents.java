@@ -96,6 +96,7 @@ public final class NeuOverlayEvents {
 				io.github.moulberry.notenoughupdates.miscfeatures.AuctionProfit.render(container, g);
 				io.github.moulberry.notenoughupdates.miscfeatures.DungeonNpcProfitOverlay.render(container, g, mx, my);
 				io.github.moulberry.notenoughupdates.miscfeatures.AbiphoneFavourites.render(container, g);
+				io.github.moulberry.notenoughupdates.miscgui.minionhelper.MinionHelperOverlay.render(container, g);
 			};
 			// les fenetres d'avertissement restent au-dessus de tout
 			ScreenEvents.afterExtract(screen).register((s, g, mx, my, dt) -> {
@@ -156,6 +157,7 @@ public final class NeuOverlayEvents {
 				if (NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard()) {
 					io.github.moulberry.notenoughupdates.miscgui.InventoryButtonsHandler.render(container, mx, my);
 				}
+				io.github.moulberry.notenoughupdates.miscgui.minionhelper.MinionHelperOverlay.renderHover(container, mx, my);
 				overlay.renderTooltip();
 				syncTextInput(overlay);
 			};
@@ -207,6 +209,7 @@ public final class NeuOverlayEvents {
 				}
 				if (storageActive(container)) return storageMouse(e.x(), e.y(), io.github.moulberry.notenoughupdates.compat.InputCompat.button(e), true, 0);
 				if (!NotEnoughUpdates.INSTANCE.isOnSkyblock()) return true;
+				if (io.github.moulberry.notenoughupdates.miscgui.minionhelper.MinionHelperOverlay.click(container, e.x(), e.y(), io.github.moulberry.notenoughupdates.compat.InputCompat.button(e))) return false;
 				if (NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard() &&
 					io.github.moulberry.notenoughupdates.miscgui.InventoryButtonsHandler.mouseClick(container, e.x(), e.y(), true)) {
 					return false;
@@ -293,6 +296,7 @@ public final class NeuOverlayEvents {
 					return io.github.moulberry.notenoughupdates.miscgui.TradeWindow.keyPressed(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e), (int) mouse.getScaledXPos(window), (int) mouse.getScaledYPos(window));
 				}
 				if (io.github.moulberry.notenoughupdates.miscfeatures.WardrobeMouseButtons.onInput(container, io.github.moulberry.notenoughupdates.compat.InputCompat.key(e))) return false;
+				if (io.github.moulberry.notenoughupdates.miscgui.minionhelper.MinionHelperOverlay.key(container, io.github.moulberry.notenoughupdates.compat.InputCompat.key(e))) return false;
 				if (calendarActive(container)) {
 					Keyboard.setEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e), (char) 0, true);
 					return !io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance().onKeyboard();

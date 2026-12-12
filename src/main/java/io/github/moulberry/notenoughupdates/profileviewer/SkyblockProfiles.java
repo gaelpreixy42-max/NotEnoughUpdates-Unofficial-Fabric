@@ -344,6 +344,7 @@ public class SkyblockProfiles {
 						.getUUID()
 						.toString())) {
 						new ProfileDataLoadedEvent(uuid, profilesJson).post();
+						io.github.moulberry.notenoughupdates.miscgui.minionhelper.MinionData.onProfilesLoaded(profilesJson);
 					}
 				} catch (Exception ignored) {
 				}
