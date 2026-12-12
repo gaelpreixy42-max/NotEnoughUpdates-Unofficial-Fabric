@@ -3,7 +3,7 @@
 	"minVersion": "0.8",
 	"package": "org.neu.unofficial.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"client": ["ScreenTooltipLayerMixin", "CameraSmoothTeleportMixin", "TeleportPacketMixin", "ImprovedMenuMixin", "ImprovedMenuBackgroundMixin", "WitherCloakMixin", "EmissaryNameMixin", "EtherwarpZoomMixin", "EtherwarpSensitivityMixin", "CreeperPoweredAccessor", "ArmorStandSmallInvoker", "GuiEntitySubmitMixin", "GuiEntityRidersMixin"],
+	"client": ["ScreenTooltipLayerMixin", "CameraSmoothTeleportMixin", "TeleportPacketMixin", "ImprovedMenuMixin", "ImprovedMenuBackgroundMixin", "WitherCloakMixin", "EmissaryNameMixin", "EtherwarpZoomMixin", "EtherwarpSensitivityMixin", "CreeperPoweredAccessor", "ArmorStandSmallInvoker", "GuiEntitySubmitMixin", "GuiEntityRidersMixin", "StreamerSidebarMixin"],
 	"injectors": {
 		"defaultRequire": 1
 	}

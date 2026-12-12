@@ -37,7 +37,7 @@ import java.util.regex.Pattern;
  * Port de ChatListener : lit les messages recus (via ClientReceiveMessageEvents) pour alimenter les overlays et l'etat SkyBlock.
  * Inclut aussi les extras de chat : liens sociaux vers /pv ou /ah, groupes de donjon vers /pv, filtre de niveau,
  * calcul automatique de QUICK MATHS et suppression du texte « Drill Fuel » de la barre d action.
- * Pas porte : mode streamer, detecteur de metaux, noeuds d Ender, ecran de victoire de donjon.
+ * Pas porte : detecteur de metaux, noeuds d Ender, ecran de victoire de donjon.
  */
 public class ChatListener {
 	private static final Pattern SKY_BLOCK_LEVEL_PATTERN = Pattern.compile("\\[(\\d{1,4})\\] .*");

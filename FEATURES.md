@@ -29,6 +29,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Missing tab-list widget helper: notification and arrows in the Tablist Widgets menu (not checked in game)
 - Etherwarp zoom (not checked in game)
 - Dwarven Mines emissary waypoints, hiding the far-away name tags they replace (not checked in game)
+- Streamer mode: lobby number hidden in chat and scoreboard (scoreboard not checked in game)
 - InfiniDirt Wand placement preview (not checked in game)
 - Builder's Wand / Builder's Ruler placement preview and block count (outlines instead of ghost blocks; not checked in game)
 - Profile viewer (`/pv`) with basic, dungeons, extra, inventories, collections, pets, mining, bestiary, museum, rift, trophy fish, bingo, sacks pages
@@ -39,7 +40,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 Museum helper, custom 1.8-style tooltip rendering, tooltip GUI scale, dungeon map, cosmetic capes (removed on purpose, person-specific content), Equipment HUD (option removed), 
 IQTest, wkhtmltoimage wiki renderer, developer panes,
 the original auto-updater, GUI-scale option in the position editor,
-pronouns in the profile viewer, streamer-mode scoreboard filter, Prismapump water overlay.
+pronouns in the profile viewer, Prismapump water overlay.
 
 ## SkyBlock Better Safari (SBBS, built in; MIT)
 SBBS is a fork of Critter Mod (MrCloudy2, MIT).
