@@ -55,7 +55,7 @@ import java.util.regex.Pattern;
 
 /**
  * Effets d'objets : apercu du bloc d'etherwarp, treecapitator et block zapper.
- * Teleportation adoucie (AOTE/AOTV/Leech, Hyperion, etherwarp), apercu du Builder's Wand/Ruler (BuildersPreview).
+ * Teleportation adoucie (AOTE/AOTV/Leech, Hyperion, etherwarp), apercu du Builder's Wand/Ruler (BuildersPreview) et de l'InfiniDirt Wand.
  * Zoom a l'etherwarp (EtherwarpZoomMixin, EtherwarpSensitivityMixin).
  */
 public class CustomItemEffects {
@@ -307,6 +307,9 @@ public class CustomItemEffects {
 		} else {
 			BuildersPreview.clear();
 		}
+		if (internal.equals("INFINIDIRT_WAND") && cfg.enableWandOverlay && cfg.enableDirtWandOverlay && bhr != null) {
+			renderDirtWand(mc, bhr, cfg.wandOverlayColour);
+		}
 		if (internal.equals("BLOCK_ZAPPER")) {
 			renderZapper(mc, bhr, cfg);
 		} else {
@@ -346,6 +349,14 @@ public class CustomItemEffects {
 				Gizmos.cuboid(boxOf(mc, c).inflate(0.001), GizmoStyle.fill(argb));
 			}
 		}
+	}
+
+	/** Emplacement de la terre que l'InfiniDirt Wand va poser, limite aux plots dans le jardin. */
+	private static void renderDirtWand(Minecraft mc, BlockHitResult hit, String colour) {
+		BlockPos pos = hit.getBlockPos().relative(hit.getDirection());
+		if ("garden".equals(SBInfo.getInstance().getLocation()) && (pos.getX() > 239 || pos.getX() < -240
+			|| pos.getZ() > 239 || pos.getZ() < -240 || pos.getY() <= 66 || pos.getY() > 76)) return;
+		if (mc.level.getBlockState(pos).isAir()) fill(new AABB(pos).inflate(0.001), colour, true);
 	}
 
 	private void renderZapper(Minecraft mc, BlockHitResult bhr, io.github.moulberry.notenoughupdates.options.separatesections.ItemOverlays cfg) {
