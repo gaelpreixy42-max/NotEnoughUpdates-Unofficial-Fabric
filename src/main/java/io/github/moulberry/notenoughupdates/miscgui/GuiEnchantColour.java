@@ -128,18 +128,18 @@ public class GuiEnchantColour extends Screen {
 		Utils.drawTexturedRect(guiLeft, guiTop, xSize, 21, 0, 1, 0, 21 / 78f, GL11.GL_NEAREST);
 		Utils.drawTexturedRect(guiLeft, guiTop + ySize - 32, xSize, 32, 0, 1, 46 / 78f, 1, GL11.GL_NEAREST);
 
-		FontRenderer.INSTANCE.drawString("Ench Name", guiLeft + 10, guiTop + 7, 4210752);
-		FontRenderer.INSTANCE.drawString("CMP", guiLeft + 86, guiTop + 7, 4210752);
-		FontRenderer.INSTANCE.drawString("LVL", guiLeft + 111, guiTop + 7, 4210752);
-		FontRenderer.INSTANCE.drawString("COL", guiLeft + 136, guiTop + 7, 4210752);
-		FontRenderer.INSTANCE.drawString("DEL", guiLeft + 161, guiTop + 7, 4210752);
+		FontRenderer.INSTANCE.drawString("Ench Name", guiLeft + 10, guiTop + 7, org.neu.unofficial.util.PackTheme.textColor(4210752));
+		FontRenderer.INSTANCE.drawString("CMP", guiLeft + 86, guiTop + 7, org.neu.unofficial.util.PackTheme.textColor(4210752));
+		FontRenderer.INSTANCE.drawString("LVL", guiLeft + 111, guiTop + 7, org.neu.unofficial.util.PackTheme.textColor(4210752));
+		FontRenderer.INSTANCE.drawString("COL", guiLeft + 136, guiTop + 7, org.neu.unofficial.util.PackTheme.textColor(4210752));
+		FontRenderer.INSTANCE.drawString("DEL", guiLeft + 161, guiTop + 7, org.neu.unofficial.util.PackTheme.textColor(4210752));
 
 		Utils.drawStringCentered(
 			"Add Ench Colour",
 			guiLeft + xSize / 2 + 1,
 			guiTop + ySize - 20,
 			false,
-			4210752
+			org.neu.unofficial.util.PackTheme.textColor(4210752)
 		);
 
 		int yIndex = 0;
@@ -159,7 +159,7 @@ public class GuiEnchantColour extends Screen {
 			if (colourCode.length() > 1) colourCode = String.valueOf(colourCode.toLowerCase(Locale.ROOT).charAt(0));
 			if (comparator.length() > 1) comparator = String.valueOf(comparator.toLowerCase(Locale.ROOT).charAt(0));
 
-			Utils.drawStringCentered(comparator, guiLeft + 96, guiTop + 33 + 25 * yIndex, false, 4210752);
+			Utils.drawStringCentered(comparator, guiLeft + 96, guiTop + 33 + 25 * yIndex, false, org.neu.unofficial.util.PackTheme.textColor(4210752));
 
 			if (guiElementTextFields.size() <= yIndex) {
 				guiElementTextFields.add(new GuiElementTextField[3]);
@@ -396,7 +396,7 @@ public class GuiEnchantColour extends Screen {
 			guiTopSidebar + 8,
 			false,
 			86,
-			4210752
+			org.neu.unofficial.util.PackTheme.textColor(4210752)
 		);
 		Utils.drawStringCenteredScaledMaxWidth(
 			"from Clipboard",
@@ -404,7 +404,7 @@ public class GuiEnchantColour extends Screen {
 			guiTopSidebar + 16,
 			false,
 			86,
-			4210752
+			org.neu.unofficial.util.PackTheme.textColor(4210752)
 		);
 		Utils.drawStringCenteredScaledMaxWidth(
 			"Save preset",
@@ -412,7 +412,7 @@ public class GuiEnchantColour extends Screen {
 			guiTopSidebar + 8 + 24,
 			false,
 			86,
-			4210752
+			org.neu.unofficial.util.PackTheme.textColor(4210752)
 		);
 		Utils.drawStringCenteredScaledMaxWidth(
 			"to Clipboard",
@@ -420,7 +420,7 @@ public class GuiEnchantColour extends Screen {
 			guiTopSidebar + 16 + 24,
 			false,
 			86,
-			4210752
+			org.neu.unofficial.util.PackTheme.textColor(4210752)
 		);
 		Utils.drawStringCenteredScaledMaxWidth(
 			"Reset Config",
@@ -428,7 +428,7 @@ public class GuiEnchantColour extends Screen {
 			guiTopSidebar + 12 + 24 * 2,
 			false,
 			86,
-			4210752
+			org.neu.unofficial.util.PackTheme.textColor(4210752)
 		);
 
 		if (!validShareContents()) {

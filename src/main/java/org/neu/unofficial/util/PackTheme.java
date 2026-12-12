@@ -62,8 +62,60 @@ public final class PackTheme {
 		return argbPalette = out;
 	}
 
+	private static final Map<Identifier, Boolean> PANEL = new HashMap<>();
+	private static long lastCheck;
+	private static int[] lastPalette;
+
+	/** Theme automatique des textures NEU qui ressemblent a un panneau vanilla (beaucoup de gris C6C6C6). */
+	public static Identifier auto(Identifier source) {
+		String path = source.getPath();
+		if (!source.getNamespace().equals("notenoughupdates") || path.startsWith("textures/themed/")
+			// styles choisis par le joueur : on n'y touche pas
+			|| path.contains("dynamic_54") || path.startsWith("invbuttons/")) return source;
+		if (!PANEL.computeIfAbsent(source, PackTheme::isPanel)) return source;
+		refresh();
+		return themed(source);
+	}
+
+	/** Le pack peut changer en cours de partie : on relit la palette au plus toutes les 2 secondes. */
+	private static void refresh() {
+		long now = System.currentTimeMillis();
+		if (now - lastCheck < 2000) return;
+		lastCheck = now;
+		argbPalette = null;
+		int[] current = palette();
+		if (lastPalette != null && !java.util.Arrays.equals(lastPalette, current)) THEMED.clear();
+		lastPalette = current;
+	}
+
+	/** Vrai si le pack actif utilise un fond de menu sombre. */
+	public static boolean isDark() {
+		int c = palette()[0];
+		return ((c >> 16) & 0xFF) + ((c >> 8) & 0xFF) + (c & 0xFF) < 3 * 0x80;
+	}
+
+	/** Couleur de texte des menus : le gris fonce vanilla (0x404040) devient clair sur un fond sombre. */
+	public static int textColor(int vanilla) {
+		return isDark() ? 0xFFAAAAAA : vanilla;
+	}
+
+	private static boolean isPanel(Identifier source) {
+		try (InputStream in = Minecraft.getInstance().getResourceManager().getResourceOrThrow(source).open(); NativeImage img = NativeImage.read(in)) {
+			long opaque = 0, panel = 0;
+			for (int c : img.getPixelsABGR()) {
+				if ((c >>> 24) != 0xFF) continue;
+				opaque++;
+				if ((c & 0xFFFFFF) == VANILLA[0]) panel++;
+			}
+			return opaque > 0 && panel * 100 >= opaque * 25;
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
 	/** A appeler a l'ouverture d'un menu : le pack a pu changer depuis. */
 	public static void reset() {
+		PANEL.clear();
 		argbPalette = null;
 		THEMED.clear();
 	}

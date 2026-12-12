@@ -104,9 +104,10 @@ public class AuctionProfit {
 		Utils.bindTexture(IMAGE);
 		Utils.drawTexturedRect(a, top, 180, 101, 0, 180 / 256f, 0, 101 / 256f, 9728);
 		var font = Minecraft.getInstance().font;
-		g.text(font, "\u00a72" + unclaimed + "\u00a7l\u00a78 Unclaimed auctions", a + 6, top + 6, -1, false);
-		g.text(font, "\u00a7c" + expired + "\u00a7l\u00a78 Expired auctions", a + 6, top + 16, -1, false);
-		g.text(font, "\u00a7l\u00a78Coins to collect: \u00a7r\u00a72" + Utils.shortNumberFormat(coinsToCollect, 0), a + 6, top + 32, -1, false);
-		g.text(font, "\u00a7l\u00a78Value if all sold: \u00a7r\u00a72" + Utils.shortNumberFormat(coinsIfAllSold, 0), a + 6, top + 42, -1, false);
+		String tc = org.neu.unofficial.util.PackTheme.isDark() ? "\u00a7l\u00a77" : "\u00a7l\u00a78";
+		g.text(font, "\u00a72" + unclaimed + "" + tc + " Unclaimed auctions", a + 6, top + 6, -1, false);
+		g.text(font, "\u00a7c" + expired + "" + tc + " Expired auctions", a + 6, top + 16, -1, false);
+		g.text(font, "" + tc + "Coins to collect: \u00a7r\u00a72" + Utils.shortNumberFormat(coinsToCollect, 0), a + 6, top + 32, -1, false);
+		g.text(font, "" + tc + "Value if all sold: \u00a7r\u00a72" + Utils.shortNumberFormat(coinsIfAllSold, 0), a + 6, top + 42, -1, false);
 	}
 }

@@ -152,7 +152,8 @@ public class Utils {
 		float x, float y, float width, float height, float uMin, float uMax, float vMin, float vMax, int filter
 	) {
 		if (graphics == null || boundTexture == null || width <= 0 || height <= 0) return;
-		int[] size = textureSize(boundTexture);
+		Identifier texture = org.neu.unofficial.util.PackTheme.auto(boundTexture);
+		int[] size = textureSize(texture);
 		int tw = size[0], th = size[1];
 		int regionW = Math.max(1, Math.round((uMax - uMin) * tw));
 		int regionH = Math.max(1, Math.round((vMax - vMin) * th));
@@ -160,7 +161,7 @@ public class Utils {
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(x, y);
 		graphics.pose().scale(width / regionW, height / regionH);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, boundTexture, 0, 0,
+		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, 0, 0,
 			uMin * tw, vMin * th, regionW, regionH, regionW, regionH, tw, th, tint
 		);
 		graphics.pose().popMatrix();
