@@ -1329,6 +1329,8 @@ public class NEUOverlay extends Gui {
 		if (searchedItems == null) searchedItems = new TreeSet<>(getItemComparator());
 
 		searchES.submit(() -> {
+			// liste en cours de chargement : on garde l'ancienne, la recherche est relancee a la fin
+			if (manager.loading) return;
 			TreeSet<JsonObject> searchedItems = new TreeSet<>(getItemComparator());
 			HashMap<String, List<String>> searchedItemsSubgroup = new HashMap<>();
 
@@ -1785,6 +1787,14 @@ public class NEUOverlay extends Gui {
 			renderNavElement(leftSide + getBoxPadding() + getItemBoxXPadding(), rightSide, getMaxPages(), page + 1,
 				Utils.peekGuiScale().getScaleFactor() < 4 ? "Page: " : ""
 			);
+
+			if (manager.loading) {
+				int barLeft = leftSide + getBoxPadding() + getItemBoxXPadding();
+				int barTop = getBoxPadding() - 4;
+				int filled = manager.totalFiles > 0 ? (rightSide - barLeft) * Math.min(manager.loadedFiles, manager.totalFiles) / manager.totalFiles : 0;
+				drawRect(barLeft, barTop, rightSide, barTop + 3, 0xff202020);
+				drawRect(barLeft, barTop, barLeft + filled, barTop + 3, 0xff55ff55);
+			}
 
 			//Sort bar
 			drawRect(leftSide + getBoxPadding() + getItemBoxXPadding() - 1,

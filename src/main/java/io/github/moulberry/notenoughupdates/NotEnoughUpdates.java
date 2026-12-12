@@ -92,6 +92,11 @@ public class NotEnoughUpdates {
 			String objectiveName = objective.getDisplayName().getString().replaceAll("(?i)\u00A7.", "");
 			for (String skyblock : SKYBLOCK_IN_ALL_LANGUAGES) {
 				if (objectiveName.startsWith(skyblock)) {
+					if (manager != null) {
+						manager.ensureItemList();
+						// arrivee sur SkyBlock : on actualise la liste en arriere-plan
+						if (!hasSkyblockScoreboard && overlay != null) overlay.updateSearch();
+					}
 					hasSkyblockScoreboard = true;
 					return;
 				}

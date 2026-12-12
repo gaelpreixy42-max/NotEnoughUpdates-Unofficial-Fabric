@@ -280,6 +280,11 @@ public class NEUManager {
 	 * downloading of new/updated files. This then calls the "loadItem" method for every item in the local repository.
 	 */
 	public void loadItemInformation() {
+		if (loading) return;
+		loading = true;
+		loadedFiles = 0;
+		totalFiles = 0;
+		lastLoadAttempt = System.currentTimeMillis();
 		if (neu.config.apiData.autoupdate_new) {
 			fetchRepository().thenRun(() -> {
 				if (repoDownloadFailed) {
@@ -288,6 +293,7 @@ public class NEUManager {
 				}
 			}).thenCompose(v -> reloadRepository()).exceptionally(ex -> {
 				NotEnoughUpdates.LOGGER.error("[NEU] Chargement du depot echoue", ex);
+				loading = false;
 				return null;
 			});
 		} else {
@@ -947,7 +953,20 @@ public class NEUManager {
 
 
 
+	/** Etat du chargement de la liste d'objets (barre de progression de la liste). */
+	public volatile boolean loading = false;
+	public volatile int loadedFiles = 0, totalFiles = 0;
+	private long lastLoadAttempt = 0;
+
+	/** Relance silencieusement le chargement si la liste est vide ou partielle (au plus une fois par minute). */
+	public void ensureItemList() {
+		if (loading || System.currentTimeMillis() - lastLoadAttempt < 60_000L) return;
+		String[] files = new File(repoLocation, "items").list();
+		if (files == null || itemMap.isEmpty() || itemMap.size() < files.length * 95 / 100) loadItemInformation();
+	}
+
 	public CompletableFuture<Void> reloadRepository() {
+		loading = true;
 		CompletableFuture<Void> comp = new CompletableFuture<>();
 		Thread loader = new Thread(() -> {
 			try {
@@ -962,8 +981,11 @@ public class NEUManager {
 
 					File[] itemFiles = new File(repoLocation, "items").listFiles();
 					if (itemFiles != null) {
+						totalFiles = itemFiles.length;
+						loadedFiles = 0;
 						for (File f : itemFiles) {
 							String internalname = f.getName().substring(0, f.getName().length() - 5);
+							loadedFiles++;
 							try {
 								loadItem(internalname);
 							} catch (Throwable t) {
@@ -975,6 +997,7 @@ public class NEUManager {
 
 				NotEnoughUpdates.LOGGER.info("[NEU] Depot charge : {} objets", itemMap.size());
 				Minecraft.getInstance().execute(() -> {
+					loading = false;
 					try {
 						org.neu.unofficial.repo.NeuRepo.INSTANCE.setFrom(itemMap);
 						io.github.moulberry.notenoughupdates.util.Constants.reload();
@@ -983,6 +1006,7 @@ public class NEUManager {
 						io.github.moulberry.notenoughupdates.miscfeatures.GlaciteTunnelWaypoints.INSTANCE.onRepoReload(repoLocation);
 						io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance().onRepositoryReload(repoLocation);
 						NotEnoughUpdates.INSTANCE.navigation.onRepositoryReload();
+						if (NotEnoughUpdates.INSTANCE.overlay != null) NotEnoughUpdates.INSTANCE.overlay.updateSearch();
 					} catch (Throwable t) {
 						NotEnoughUpdates.LOGGER.error("[NEU] Finalisation du depot echouee", t);
 					}
@@ -993,6 +1017,7 @@ public class NEUManager {
 				displayNameCache.clear();
 			} catch (Throwable e) {
 				NotEnoughUpdates.LOGGER.error("[NEU] Rechargement du depot echoue", e);
+				loading = false;
 				comp.completeExceptionally(e);
 			}
 		}, "NEU-RepoLoader");
