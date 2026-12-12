@@ -833,6 +833,20 @@ public class Utils {
 		return stack;
 	}
 
+	/** Bulle d'objet identique a celle de Minecraft (autres mods et cadre du pack compris), dessinee tout de suite. */
+	public static void drawStackTooltip(net.minecraft.world.item.ItemStack stack, java.util.List<String> lines, int mouseX, int mouseY) {
+		if (graphics == null) return;
+		if (stack.get(net.minecraft.core.component.DataComponents.TOOLTIP_STYLE) == null) {
+			var style = org.neu.unofficial.util.NeuItemStacks.rarityTooltipStyle(lines);
+			if (style != null) {
+				stack = stack.copy();
+				stack.set(net.minecraft.core.component.DataComponents.TOOLTIP_STYLE, style);
+			}
+		}
+		graphics.setTooltipForNextFrame(font(), stack, mouseX, mouseY);
+		graphics.extractDeferredElements(mouseX, mouseY, 0f);
+	}
+
 	/** Lignes d'infobulle d'un objet, avec codes de couleur. */
 	public static java.util.List<String> getTooltip(net.minecraft.world.item.ItemStack stack) {
 		java.util.List<String> out = new java.util.ArrayList<>();

@@ -141,8 +141,14 @@ public class StorageOverlay extends GuiElement {
 		return items;
 	}
 
+	/** Derniere pile passee a tooltipOf : permet d'afficher sa vraie bulle (composants, cadre, ajouts des autres mods). */
+	private static ItemStack lastStack;
+	private static List<String> lastLines;
+
 	private static List<String> tooltipOf(ItemStack stack) {
 		List<String> out = new ArrayList<>();
+		lastStack = stack;
+		lastLines = out;
 		for (var line : stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.EMPTY,
 			Minecraft.getInstance().player, net.minecraft.world.item.TooltipFlag.NORMAL)) {
 			out.add(org.neu.unofficial.util.LegacyText.toLegacy(line));
@@ -1632,7 +1638,8 @@ public class StorageOverlay extends GuiElement {
 				Utils.drawHoveringText(tooltipToDisplay, mouseX, mouseY, width, height, -1);
 			}
 		} else if (tooltipToDisplay != null) {
-			Utils.drawHoveringText(tooltipToDisplay, mouseX, mouseY, width, height, -1);
+			if (tooltipToDisplay == lastLines) Utils.drawStackTooltip(lastStack, tooltipToDisplay, mouseX, mouseY);
+			else Utils.drawHoveringText(tooltipToDisplay, mouseX, mouseY, width, height, -1);
 		} else {
 			allowTypingInSearchBar = true;
 		}
