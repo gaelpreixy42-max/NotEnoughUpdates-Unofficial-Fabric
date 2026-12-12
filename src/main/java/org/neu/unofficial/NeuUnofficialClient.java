@@ -104,6 +104,7 @@ public class NeuUnofficialClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			NotEnoughUpdates.INSTANCE.autoSaveTick();
+			if (mc.player != null) io.github.moulberry.notenoughupdates.miscfeatures.CookieWarning.tick();
 			if (mc.player != null) io.github.moulberry.notenoughupdates.miscfeatures.ItemCooldowns.tick();
 			io.github.moulberry.notenoughupdates.dungeons.DungeonWin.tick();
 			if (mc.player != null && NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard()) io.github.moulberry.notenoughupdates.miscfeatures.FairySouls.getInstance().tick();

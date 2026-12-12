@@ -51,6 +51,9 @@ public class ChatListener {
 	public static void onChatMessage(String message) {
 		String unformatted = Utils.cleanColour(message);
 		io.github.moulberry.notenoughupdates.miscfeatures.ItemCooldowns.onChat(unformatted);
+		if (unformatted.startsWith("You consumed a Booster Cookie!")) {
+			io.github.moulberry.notenoughupdates.miscfeatures.CookieWarning.resetNotification();
+		}
 		if (io.github.moulberry.notenoughupdates.overlays.OverlayManager.powderGrindingOverlay != null)
 			io.github.moulberry.notenoughupdates.overlays.OverlayManager.powderGrindingOverlay.onMessage(unformatted);
 		if (io.github.moulberry.notenoughupdates.overlays.OverlayManager.crystalHollowOverlay != null && (unformatted.startsWith("[NPC] Keeper of ") || unformatted.startsWith("[NPC] Professor Robot: ")

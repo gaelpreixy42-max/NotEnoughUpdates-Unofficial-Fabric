@@ -134,6 +134,7 @@ public class SBInfo {
 	public void setCurrentProfile(String newProfile) {
 		if (!newProfile.equals(currentProfile)) {
 			currentProfile = newProfile;
+			io.github.moulberry.notenoughupdates.miscfeatures.CookieWarning.resetNotification();
 			if (NotEnoughUpdates.INSTANCE.config != null && NotEnoughUpdates.INSTANCE.config.mining.powderGrindingTrackerResetMode == 2
 				&& io.github.moulberry.notenoughupdates.overlays.OverlayManager.powderGrindingOverlay != null)
 				io.github.moulberry.notenoughupdates.overlays.OverlayManager.powderGrindingOverlay.load();
