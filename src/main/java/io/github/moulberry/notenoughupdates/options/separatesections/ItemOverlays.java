@@ -52,13 +52,8 @@ public class ItemOverlays {
 	@ConfigAccordionId(id = 0)
 	public boolean enableTreecapOverlay = true;
 
+	// plus dans le menu : la Treecapitator n'a plus de delai de cassage
 	@Expose
-	@ConfigOption(
-		name = "Show in Item durability",
-		desc = "Show the cooldown of the Treecapitator in the item durability"
-	)
-	@ConfigEditorBoolean
-	@ConfigAccordionId(id = 0)
 	public boolean enableCooldownInItemDurability = true;
 
 	@Expose
@@ -70,13 +65,8 @@ public class ItemOverlays {
 	@ConfigAccordionId(id = 0)
 	public String treecapOverlayColour = "00:50:64:224:208";
 
+	// plus dans le menu : il ne servait qu'au delai de la Treecapitator
 	@Expose
-	@ConfigOption(
-		name = "Enable Monkey Pet Check",
-		desc = "Determines the cooldown based off of if you have a monkey pet."
-	)
-	@ConfigEditorBoolean
-	@ConfigAccordionId(id = 0)
 	public boolean enableMonkeyCheck = true;
 
 	@ConfigOption(

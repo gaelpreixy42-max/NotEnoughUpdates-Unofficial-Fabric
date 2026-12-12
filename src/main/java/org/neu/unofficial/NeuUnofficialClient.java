@@ -100,6 +100,8 @@ public class NeuUnofficialClient implements ClientModInitializer {
 			if (!overlay) io.github.moulberry.notenoughupdates.miscgui.minionhelper.MinionData.onChat(message.getString());
 		});
 
+		io.github.moulberry.notenoughupdates.miscfeatures.ItemCooldowns.init();
+
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			NotEnoughUpdates.INSTANCE.autoSaveTick();
 			if (mc.player != null) io.github.moulberry.notenoughupdates.miscfeatures.ItemCooldowns.tick();
