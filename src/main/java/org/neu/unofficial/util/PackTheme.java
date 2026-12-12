@@ -91,6 +91,8 @@ public final class PackTheme {
 /** Vrai si le pack actif change les couleurs des menus. */
 public static boolean isCustom() {
 	int[] current = palette();
+	// pack a menus transparents (panneau ou fente) : on ne l'imite pas, le menu resterait illisible
+	if ((current[0] >>> 24) != 0xFF || (current[1] >>> 24) != 0xFF) return false;
 	for (int i = 0; i < VANILLA.length; i++) if (current[i] != (0xFF000000 | VANILLA[i])) return true;
 	return false;
 }
