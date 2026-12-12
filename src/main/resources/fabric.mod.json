@@ -18,7 +18,7 @@
 	"license": [ "LGPL-3.0-or-later", "MIT" ],
 	"environment": "client",
 	"accessWidener": "neuunofficial.accesswidener",
-	"mixins": [ "sbbs.mixins.json" ],
+	"mixins": [ "sbbs.mixins.json", "neu-unofficial.mixins.json" ],
 	"entrypoints": {
 		"client": [ "org.neu.unofficial.NeuUnofficialClient", "dev.sbbs.SBBS" ]
 	},

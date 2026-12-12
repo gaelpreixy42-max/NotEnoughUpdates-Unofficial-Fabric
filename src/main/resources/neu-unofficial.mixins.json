@@ -1,0 +1,10 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "org.neu.unofficial.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["ScreenTooltipLayerMixin"],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

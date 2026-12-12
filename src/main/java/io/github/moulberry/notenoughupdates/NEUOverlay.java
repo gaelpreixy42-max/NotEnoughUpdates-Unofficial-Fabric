@@ -1316,7 +1316,7 @@ public class NEUOverlay extends Gui {
 
 	private final HashMap<String, JsonObject> parentMap = new HashMap<>();
 
-	private final ExecutorService searchES = Executors.newSingleThreadExecutor();
+	private final ExecutorService searchES = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().name("NEU-Search").factory());
 
 	/**
 	 * Clears the current item list, creating a new TreeSet if necessary.

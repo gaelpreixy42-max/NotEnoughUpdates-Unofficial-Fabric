@@ -93,7 +93,7 @@ public class SearchOverlayScreen {
 	public SearchOverlayScreen() {
 	}
 
-	static final ExecutorService searchES = Executors.newSingleThreadExecutor();
+	static final ExecutorService searchES = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().name("NEU-Search").factory());
 	static final AtomicInteger searchId = new AtomicInteger(0);
 
 	/** Panneau de recherche Hypixel : y = 0, lignes 3 et 4 fixes. */

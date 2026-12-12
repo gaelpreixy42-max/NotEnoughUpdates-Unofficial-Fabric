@@ -46,6 +46,14 @@ public final class NeuOverlayEvents {
 	private static boolean focusInv = false;
 	private static Screen lastScreen = null;
 
+	/** Rendus a faire sous les infobulles (voir ScreenTooltipLayerMixin), par ecran. */
+	private static final java.util.Map<Screen, ScreenEvents.AfterExtract> UNDER_TOOLTIPS = new java.util.HashMap<>();
+
+	public static void renderUnderTooltips(Screen screen, net.minecraft.client.gui.GuiGraphicsExtractor g, int mx, int my, float dt) {
+		var renderer = UNDER_TOOLTIPS.get(screen);
+		if (renderer != null) renderer.afterExtract(screen, g, mx, my, dt);
+	}
+
 	public static void register() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			// ecrans NEU avec champs de texte : sans cela aucun caractere tape ne leur parvient
@@ -76,21 +84,25 @@ public final class NeuOverlayEvents {
 				if (!(lastScreen instanceof AbstractContainerScreen)) overlay.reset();
 				lastScreen = screen;
 			}
+			ScreenEvents.remove(screen).register(UNDER_TOOLTIPS::remove);
 			ScreenEvents.remove(screen).register(s -> {
 				if (lastScreen == s) lastScreen = null;
 				setTextInput(false);
 			});
 
-			ScreenEvents.afterExtract(screen).register((s, g, mx, my, dt) -> {
+			ScreenEvents.AfterExtract panels = (s, g, mx, my, dt) -> {
 				io.github.moulberry.notenoughupdates.miscfeatures.EnchantingSolvers.render(container, g);
 				io.github.moulberry.notenoughupdates.miscfeatures.AuctionSortModeWarning.render(container, g);
 				io.github.moulberry.notenoughupdates.miscfeatures.AuctionProfit.render(container, g);
 				io.github.moulberry.notenoughupdates.miscfeatures.DungeonNpcProfitOverlay.render(container, g, mx, my);
 				io.github.moulberry.notenoughupdates.miscfeatures.AbiphoneFavourites.render(container, g);
+			};
+			// les fenetres d'avertissement restent au-dessus de tout
+			ScreenEvents.afterExtract(screen).register((s, g, mx, my, dt) -> {
 				io.github.moulberry.notenoughupdates.miscfeatures.PresetWarning.render(g);
 				io.github.moulberry.notenoughupdates.miscfeatures.AuctionBINWarning.render(g, mx, my);
 			});
-			ScreenEvents.afterExtract(screen).register((s, g, mx, my, dt) -> {
+			ScreenEvents.AfterExtract menus = (s, g, mx, my, dt) -> {
 				var calendar = io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance();
 				if (calendarActive(container)) {
 					g.fill(container.leftPos - 2, container.topPos - 2, container.leftPos + container.imageWidth + 2,
@@ -122,6 +134,13 @@ public final class NeuOverlayEvents {
 					io.github.moulberry.notenoughupdates.miscgui.InventoryButtonsHandler.render(container, mx, my);
 				}
 				syncTextInput(overlay);
+			};
+			UNDER_TOOLTIPS.put(screen, (s, g, mx, my, dt) -> {
+				panels.afterExtract(s, g, mx, my, dt);
+				if (!calendarActive(container) && !storageActive(container)) menus.afterExtract(s, g, mx, my, dt);
+			});
+			ScreenEvents.afterExtract(screen).register((s, g, mx, my, dt) -> {
+				if (calendarActive(container) || storageActive(container)) menus.afterExtract(s, g, mx, my, dt);
 			});
 
 			ScreenMouseEvents.allowMouseClick(screen).register((s, e) -> {

@@ -949,7 +949,7 @@ public class GuiInvButtonEditor extends Screen {
 		}
 	}
 
-	private final ExecutorService searchES = Executors.newSingleThreadExecutor();
+	private final ExecutorService searchES = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().name("NEU-Search").factory());
 	private final AtomicInteger searchId = new AtomicInteger(0);
 
 	@Override
