@@ -48,7 +48,13 @@ public final class Keyboard {
 
 	public static boolean getEventKeyState() { return eventState; }
 
-	public static boolean isKeyDown(int key) { return DOWN.contains(key); }
+	public static boolean isKeyDown(int key) {
+		// Maj et Ctrl : etat reel du clavier (le suivi par evenements ratait des appuis ou restait bloque).
+		var mc = net.minecraft.client.Minecraft.getInstance();
+		if (key == KEY_LSHIFT || key == KEY_RSHIFT) return mc.hasShiftDown();
+		if (key == KEY_LCONTROL || key == KEY_RCONTROL) return mc.hasControlDown();
+		return DOWN.contains(key);
+	}
 
 	public static String getKeyName(int key) {
 		if (key >= 65 && key <= 90) return String.valueOf((char) key);

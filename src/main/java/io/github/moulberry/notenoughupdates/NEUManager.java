@@ -102,7 +102,11 @@ public class NEUManager {
 	public void showRecipe(JsonObject item) {
 		if (item == null || !item.has("internalname")) return;
 		String internalName = item.get("internalname").getAsString();
-		if (!item.has("clickcommand")) return;
+		// objets avec une recette mais sans clickcommand : la bulle propose quand meme "View recipe"
+		if (!item.has("clickcommand")) {
+			displayGuiItemRecipe(internalName);
+			return;
+		}
 		switch (item.get("clickcommand").getAsString().intern()) {
 			case "viewpotion":
 				String potionName = internalName.split(";")[0].replace("POTION_", "");
