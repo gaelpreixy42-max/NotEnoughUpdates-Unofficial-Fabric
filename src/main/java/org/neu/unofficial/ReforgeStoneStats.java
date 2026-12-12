@@ -44,7 +44,7 @@ public final class ReforgeStoneStats {
 	private ReforgeStoneStats() {}
 
 	private static final Set<String> PERCENT = Set.of("bonus_attack_speed", "crit_damage", "crit_chance", "sea_creature_chance", "ability_damage");
-	private static final Map<String, String> RARITY = Map.of(
+	public static final Map<String, String> RARITY = Map.of(
 		"COMMON", "\u00a7f\u00a7lCOMMON", "UNCOMMON", "\u00a7a\u00a7lUNCOMMON", "RARE", "\u00a79\u00a7lRARE",
 		"EPIC", "\u00a75\u00a7lEPIC", "LEGENDARY", "\u00a76\u00a7lLEGENDARY", "MYTHIC", "\u00a7d\u00a7lMYTHIC",
 		"SPECIAL", "\u00a7c\u00a7lSPECIAL", "VERY SPECIAL", "\u00a7c\u00a7lVERY SPECIAL", "DIVINE", "\u00a7b\u00a7lDIVINE");

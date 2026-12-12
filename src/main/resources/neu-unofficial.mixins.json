@@ -3,7 +3,7 @@
 	"minVersion": "0.8",
 	"package": "org.neu.unofficial.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"client": ["ScreenTooltipLayerMixin", "CameraSmoothTeleportMixin", "TeleportPacketMixin", "ImprovedMenuMixin", "ImprovedMenuBackgroundMixin", "WitherCloakMixin"],
+	"client": ["ScreenTooltipLayerMixin", "CameraSmoothTeleportMixin", "TeleportPacketMixin", "ImprovedMenuMixin", "ImprovedMenuBackgroundMixin", "WitherCloakMixin", "TooltipBorderMixin"],
 	"injectors": {
 		"defaultRequire": 1
 	}

@@ -9,6 +9,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 ### Item list and overlay (Ported)
 - Item panel with search (name/lore/ids, operators), sort by alphabetical / rarity / value, category filters (weapon, armor, accessory, pet, mob, all)
 - Item tooltips with BIN / bazaar / auction-average prices (BIN falls back to the public Hypixel auctions API if the NEU price server is down)
+- Tooltip extras: NPC sell price, price info on auction items, pet XP, gemstone and reforge stone stats, missing enchants, essence shop prices, RNG meter details, tooltip scrolling, rarity-coloured borders (not checked in game)
 - Recipe viewer: crafting, forge, trade, mob drops (3D mob + panorama background), NPC shop, kat, essence, wiki links, usage/recipe browsing
 - Resource-pack item models in the list (official Hypixel SkyBlock pack not bundled; installed packs are used in pack order)
 - Toolbar, quick commands, quick-command buttons, navigation Prev/Next
@@ -20,7 +21,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Custom Enchantment Table GUI (search, sorting, level picker), custom Hex GUI (modifiers, enchantments, gemstones, overpay warning), enchanting solvers (Chronomatron, Ultrasequencer, Superpairs), improved SB menus, calendar overlay, trade menu
 - Custom Wither Cloak shields
 - Improved SkyBlock menus (redrawn chest background, buttons and toggles)
-- Skill, todo and slayer overlays; pet overlay; museum helper; minion helper and minion overlay
+- Skill, todo and slayer overlays; pet overlay; minion helper and minion overlay
 - Wardrobe keybinds, price graph (needs the external server), bazaar/auction-house tweaks, recipe tweaks
 - Mining (Dwarven overlay, HotM layout via nealisp), fishing helper, garden, dungeons (chest worth, win screen, solvers), world renderer
 - Fairy soul finder and waypoint tracking
@@ -29,6 +30,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Whole configuration saved on exit, every 2 minutes, and backed up at startup
 
 ### Not ported / removed
+- Museum helper; custom 1.8-style tooltip rendering and tooltip GUI scale
 Dungeon map, cosmetic capes (removed on purpose, person-specific content), Equipment HUD (option removed), etherwarp zoom,
 Builder's Wand/Ruler, emissary labels, WitherCloakChanger, IQTest, wkhtmltoimage wiki renderer, tab-list task queue, developer panes,
 the original auto-updater, a few mob 3D modifiers (riding, charged, wither data, horse), GUI-scale option in the position editor,

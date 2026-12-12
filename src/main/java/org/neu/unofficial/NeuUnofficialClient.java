@@ -55,6 +55,7 @@ public class NeuUnofficialClient implements ClientModInitializer {
 
 		// La config doit etre chargee avant la creation des overlays.
 		NotEnoughUpdates.INSTANCE.init();
+		io.github.moulberry.notenoughupdates.util.hypixelapi.HypixelItemAPI.INSTANCE.loadItemData();
 		io.github.moulberry.notenoughupdates.overlays.OverlayManager.init();
 		net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
 			if (level.isClientSide() && NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard())

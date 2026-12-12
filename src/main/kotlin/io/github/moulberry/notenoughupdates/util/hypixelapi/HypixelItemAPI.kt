@@ -19,39 +19,23 @@
 
 package io.github.moulberry.notenoughupdates.util.hypixelapi
 
-import com.google.gson.JsonElement
 import io.github.moulberry.notenoughupdates.NotEnoughUpdates
-import io.github.moulberry.notenoughupdates.util.kotlin.ExtraData
-import io.github.moulberry.notenoughupdates.util.kotlin.KSerializable
-import io.github.moulberry.notenoughupdates.util.kotlin.KSerializedName
 
 object HypixelItemAPI {
-    @KSerializable
-    data class ApiResponse(
-        val items: List<ApiItem>,
-    )
-
-    @KSerializable
-    data class ApiItem(
-        val id: String,
-        val name: String,
-        @param:KSerializedName("npc_sell_price")
-        val npcSellPrice: Double? = null,
-        @param:ExtraData
-        val extraData: Map<String, JsonElement>,
-    )
-
-    var itemData: Map<String, ApiItem> = mapOf()
-        private set
+    @Volatile
+    private var npcSellPrices: Map<String, Double> = mapOf()
 
     @JvmStatic
-    fun getNPCSellPrice(itemId: String) = itemData[itemId]?.npcSellPrice
+    fun getNPCSellPrice(itemId: String): Double? = npcSellPrices[itemId]
 
     fun loadItemData() {
         NotEnoughUpdates.INSTANCE.manager.apiUtils.newAnonymousHypixelApiRequest("resources/skyblock/items")
-            .requestJson(ApiResponse::class.java)
-            .thenAccept {
-                itemData = it.items.associateBy { it.id }
+            .requestJson()
+            .thenAccept { response ->
+                val items = response?.getAsJsonArray("items") ?: return@thenAccept
+                npcSellPrices = items.map { it.asJsonObject }
+                    .filter { it.has("npc_sell_price") }
+                    .associate { it.get("id").asString to it.get("npc_sell_price").asDouble }
             }
     }
 }

@@ -22,6 +22,11 @@ package org.neu.unofficial;
 
 import io.github.moulberry.notenoughupdates.ItemPriceInformation;
 import io.github.moulberry.notenoughupdates.NotEnoughUpdates;
+import io.github.moulberry.notenoughupdates.listener.ItemTooltipExtras;
+import io.github.moulberry.notenoughupdates.listener.RngMeterTooltip;
+import io.github.moulberry.notenoughupdates.listener.TooltipBorder;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import io.github.moulberry.notenoughupdates.util.Utils;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.network.chat.Component;
@@ -34,6 +39,11 @@ public final class NeuTooltipEvents {
 	private NeuTooltipEvents() {}
 
 	public static void register() {
+		ScreenEvents.AFTER_INIT.register((client, screen, w, h) ->
+			ScreenMouseEvents.allowMouseScroll(screen).register((s, mx, my, sx, sy) -> {
+				ItemTooltipExtras.scrollWheel(sy);
+				return true;
+			}));
 		ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
 			if (io.github.moulberry.notenoughupdates.miscfeatures.EnchantingSolvers.hideTooltip(stack) && !lines.isEmpty()
 					&& !lines.get(0).getString().trim().replaceAll("\\(#.+\\)$", "").trim().contains(" ")) {
@@ -62,18 +72,32 @@ public final class NeuTooltipEvents {
 			if (neu == null || neu.manager == null || neu.config == null) return;
 			String internalName = neu.manager.getInternalNameForItem(stack);
 			if (internalName == null) return;
+			boolean skyblock = neu.hasSkyblockScoreboard();
+			if (skyblock) {
+				try {
+					ItemTooltipExtras.apply(stack, lines, internalName);
+					RngMeterTooltip.apply(stack, lines, internalName);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
 			var reforge = ReforgeStoneStats.linesFor(lines.stream().map(Component::getString).toList(), internalName);
 			if (reforge != null) {
 				int at = reforge.index();
 				for (String line : reforge.lines()) lines.add(at++, Utils.legacy(line));
 			}
-			if (!neu.config.tooltipTweaks.showPriceInfoInvItem) return;
+			if (neu.config.tooltipTweaks.showPriceInfoInvItem) {
 
 			List<String> text = new ArrayList<>(lines.size() + 4);
 			for (Component c : lines) text.add(c.getString());
 			int before = text.size();
 			ItemPriceInformation.addToTooltip(text, internalName, stack);
 			for (int i = before; i < text.size(); i++) lines.add(Utils.legacy(text.get(i)));
+			}
+			if (skyblock && !lines.isEmpty()) {
+				TooltipBorder.capture(lines.get(0));
+				ItemTooltipExtras.scroll(lines);
+			}
 		});
 	}
 }

@@ -408,7 +408,12 @@ public class ItemPriceInformation {
 				tooltip.add(message + " and no item data is cached");
 			}
 		}
-		// TODO(hypixelapi/musee) : prix de vente PNJ (HypixelItemAPI) et statut de don au musee (MuseumTooltipManager) non portes
+		Double npcSellPrice = io.github.moulberry.notenoughupdates.util.hypixelapi.HypixelItemAPI.getNPCSellPrice(internalname);
+		if (NotEnoughUpdates.INSTANCE.config.tooltipTweaks.npcSellPrice && npcSellPrice != null && npcSellPrice != 0) {
+			if (!added)
+				tooltip.add("");
+			tooltip.add(formatPrice("NPC Sell Price: ", npcSellPrice * stackMultiplier));
+		}
 	}
 
 	private static String formatPrice(String label, double price) {
