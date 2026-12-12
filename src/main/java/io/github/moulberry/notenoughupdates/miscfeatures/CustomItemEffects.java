@@ -28,6 +28,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
@@ -310,6 +311,9 @@ public class CustomItemEffects {
 		if (internal.equals("INFINIDIRT_WAND") && cfg.enableWandOverlay && cfg.enableDirtWandOverlay && bhr != null) {
 			renderDirtWand(mc, bhr, cfg.wandOverlayColour);
 		}
+		if (internal.startsWith("HOE_OF_GREAT") && cfg.enableWandOverlay && cfg.enableHoeOverlay && onPrivateIsland()) {
+			renderHoe(mc, bhr, internal);
+		}
 		if (internal.equals("BLOCK_ZAPPER")) {
 			renderZapper(mc, bhr, cfg);
 		} else {
@@ -352,6 +356,45 @@ public class CustomItemEffects {
 	}
 
 	/** Emplacement de la terre que l'InfiniDirt Wand va poser, limite aux plots dans le jardin. */
+	/** Blocs que la houe de labour tenue va retourner : un carre (3x3 ou 5x5) ou une rangee droit devant. */
+	private static void renderHoe(Minecraft mc, BlockHitResult hit, String internal) {
+		if (hit == null) return;
+		BlockPos target = hit.getBlockPos();
+		if (!isDirtOrGrass(mc.level.getBlockState(target))) return;
+		String colour = "0:100:178:34:34";
+
+		if (internal.equals("HOE_OF_GREATEST_TILLING")) {
+			Direction facing = Direction.fromYRot(mc.player.getYHeadRot());
+			fill(boxOf(mc, target).inflate(0.001), colour, false);
+			for (int i = 1; i <= 101; i++) {
+				BlockPos pos = target.relative(facing, i);
+				if (!isTillable(mc, pos)) break;
+				fill(boxOf(mc, pos).inflate(0.001), colour, false);
+			}
+			return;
+		}
+
+		int radius = internal.equals("HOE_OF_GREAT_TILLING") ? 1 : internal.equals("HOE_OF_GREATER_TILLING") ? 2 : 0;
+		if (radius == 0) return;
+		for (int xOff = -radius; xOff <= radius; xOff++) {
+			for (int zOff = -radius; zOff <= radius; zOff++) {
+				BlockPos pos = target.offset(xOff, 0, zOff);
+				if (isTillable(mc, pos)) fill(boxOf(mc, pos).inflate(0.001), colour, false);
+			}
+		}
+	}
+
+	/** La terre du 1.8.9 (avec ses variantes) et l'herbe. */
+	private static boolean isDirtOrGrass(BlockState state) {
+		return state.is(Blocks.DIRT) || state.is(Blocks.COARSE_DIRT) || state.is(Blocks.PODZOL) || state.is(Blocks.GRASS_BLOCK);
+	}
+
+	/** Comme l'original : l'herbe n'est labourable que s'il y a de l'air au-dessus. */
+	private static boolean isTillable(Minecraft mc, BlockPos pos) {
+		BlockState state = mc.level.getBlockState(pos);
+		return isDirtOrGrass(state) && (!state.is(Blocks.GRASS_BLOCK) || mc.level.getBlockState(pos.above()).isAir());
+	}
+
 	private static void renderDirtWand(Minecraft mc, BlockHitResult hit, String colour) {
 		BlockPos pos = hit.getBlockPos().relative(hit.getDirection());
 		if ("garden".equals(SBInfo.getInstance().getLocation()) && (pos.getX() > 239 || pos.getX() < -240
