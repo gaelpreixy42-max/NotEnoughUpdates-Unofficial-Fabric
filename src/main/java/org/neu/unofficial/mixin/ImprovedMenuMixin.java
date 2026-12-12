@@ -51,6 +51,8 @@ public abstract class ImprovedMenuMixin {
 
 	@Inject(method = {"extractTooltip", "extractSlotHighlightBack", "extractSlotHighlightFront"}, at = @At("HEAD"), cancellable = true)
 	private void neu$noPaneHover(CallbackInfo ci) {
+		// fenetre d'echange : elle dessine ses propres infobulles par-dessus le coffre
+		if (io.github.moulberry.notenoughupdates.miscgui.TradeWindow.tradeWindowActive(this)) ci.cancel();
 		if (NotEnoughUpdates.INSTANCE.config.improvedSBMenu.hideEmptyPanes && BetterContainers.isOverriding(this)
 			&& hoveredSlot != null && BetterContainers.isBlankStack(hoveredSlot.getItem())) ci.cancel();
 	}

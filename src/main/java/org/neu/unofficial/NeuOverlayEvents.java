@@ -113,6 +113,13 @@ public final class NeuOverlayEvents {
 					calendar.renderScreen(mx, my);
 					return;
 				}
+				if (tradeActive(container)) {
+					Utils.beginFrame(g);
+					g.nextStratum();
+					io.github.moulberry.notenoughupdates.miscgui.TradeWindow.render(container, g, mx, my);
+					setTextInput(false);
+					return;
+				}
 				if (hexActive(container)) {
 					Mouse.setPosition(mx, my);
 					Utils.beginFrame(g);
@@ -154,10 +161,10 @@ public final class NeuOverlayEvents {
 			};
 			UNDER_TOOLTIPS.put(screen, (s, g, mx, my, dt) -> {
 				panels.afterExtract(s, g, mx, my, dt);
-				if (!calendarActive(container) && !storageActive(container) && !enchantActive(container) && !hexActive(container)) menus.afterExtract(s, g, mx, my, dt);
+				if (!calendarActive(container) && !storageActive(container) && !enchantActive(container) && !hexActive(container) && !tradeActive(container)) menus.afterExtract(s, g, mx, my, dt);
 			});
 			ScreenEvents.afterExtract(screen).register((s, g, mx, my, dt) -> {
-				if (calendarActive(container) || storageActive(container) || enchantActive(container) || hexActive(container)) menus.afterExtract(s, g, mx, my, dt);
+				if (calendarActive(container) || storageActive(container) || enchantActive(container) || hexActive(container) || tradeActive(container)) menus.afterExtract(s, g, mx, my, dt);
 			});
 
 			ScreenEvents.afterTick(screen).register(s -> {
@@ -168,6 +175,10 @@ public final class NeuOverlayEvents {
 			ScreenMouseEvents.allowMouseClick(screen).register((s, e) -> {
 				if (io.github.moulberry.notenoughupdates.miscfeatures.PresetWarning.mouseClick(e.x(), e.y())) return false;
 				if (io.github.moulberry.notenoughupdates.miscfeatures.AuctionBINWarning.mouseClick(e.x(), e.y())) return false;
+				if (tradeActive(container)) {
+					io.github.moulberry.notenoughupdates.miscgui.TradeWindow.click(container, (int) e.x(), (int) e.y(), io.github.moulberry.notenoughupdates.compat.InputCompat.button(e));
+					return false;
+				}
 				if (NotEnoughUpdates.INSTANCE.hasSkyblockScoreboard() && io.github.moulberry.notenoughupdates.overlays.EquipmentOverlay.INSTANCE.click(e.x(), e.y(), container)) return false;
 				if (io.github.moulberry.notenoughupdates.miscfeatures.WardrobeMouseButtons.onInput(container, io.github.moulberry.notenoughupdates.compat.InputCompat.button(e) - 100)) return false;
 				if (hexActive(container)) {
@@ -221,6 +232,7 @@ public final class NeuOverlayEvents {
 			});
 
 			ScreenMouseEvents.allowMouseRelease(screen).register((s, e) -> {
+				if (tradeActive(container)) return false;
 				if (calendarActive(container)) return false;
 				if (hexActive(container)) {
 					Mouse.setButtonEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.button(e), false);
@@ -247,6 +259,7 @@ public final class NeuOverlayEvents {
 			});
 
 			ScreenMouseEvents.allowMouseScroll(screen).register((s, mx, my, sx, sy) -> {
+				if (tradeActive(container)) return false;
 				if (calendarActive(container)) return false;
 				if (hexActive(container)) {
 					Mouse.setPosition(mx, my);
@@ -274,6 +287,11 @@ public final class NeuOverlayEvents {
 			ScreenKeyboardEvents.allowKeyPress(screen).register((s, e) -> {
 				if (io.github.moulberry.notenoughupdates.miscfeatures.PresetWarning.key(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e))) return false;
 				if (io.github.moulberry.notenoughupdates.miscfeatures.AuctionBINWarning.key(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e))) return false;
+				if (tradeActive(container)) {
+					var mouse = Minecraft.getInstance().mouseHandler;
+					var window = Minecraft.getInstance().getWindow();
+					return io.github.moulberry.notenoughupdates.miscgui.TradeWindow.keyPressed(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e), (int) mouse.getScaledXPos(window), (int) mouse.getScaledYPos(window));
+				}
 				if (io.github.moulberry.notenoughupdates.miscfeatures.WardrobeMouseButtons.onInput(container, io.github.moulberry.notenoughupdates.compat.InputCompat.key(e))) return false;
 				if (calendarActive(container)) {
 					Keyboard.setEvent(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e), (char) 0, true);
@@ -323,6 +341,7 @@ public final class NeuOverlayEvents {
 			});
 
 			ScreenKeyboardEvents.allowCharType(screen).register((s, e) -> {
+				if (tradeActive(container)) return false;
 				if (hexActive(container)) {
 					if (e.codepoint() <= 0xFFFF) io.github.moulberry.notenoughupdates.miscgui.hex.GuiCustomHex.getInstance().keyTyped((char) e.codepoint(), 0);
 					return false;
@@ -393,6 +412,10 @@ public final class NeuOverlayEvents {
 	/** L'interface NEU de la table d'enchantement remplace-t-elle ce menu ? */
 	private static boolean enchantActive(AbstractContainerScreen<?> screen) {
 		return io.github.moulberry.notenoughupdates.miscgui.GuiCustomEnchant.getInstance().shouldOverride(screen);
+	}
+
+	private static boolean tradeActive(AbstractContainerScreen<?> screen) {
+		return io.github.moulberry.notenoughupdates.miscgui.TradeWindow.tradeWindowActive(screen);
 	}
 
 	private static boolean storageActive(AbstractContainerScreen<?> screen) {

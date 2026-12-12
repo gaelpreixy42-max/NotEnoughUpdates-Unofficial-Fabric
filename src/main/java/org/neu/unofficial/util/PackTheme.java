@@ -59,6 +59,10 @@ public final class PackTheme {
 		} catch (Throwable t) {
 			System.err.println("[NEU] Palette du pack illisible : " + t);
 		}
+		// menus transparents : on garde les couleurs d'origine, opaques
+		if ((out[0] >>> 24) != 0xFF || (out[1] >>> 24) != 0xFF) {
+			for (int i = 0; i < out.length; i++) out[i] = 0xFF000000 | VANILLA[i];
+		}
 		return argbPalette = out;
 	}
 
@@ -181,7 +185,7 @@ private static int mix(int a, int b, float t) {
 				target[i] = px[POINTS[i][1] * pal.getWidth() + POINTS[i][0]];
 				if ((target[i] & 0xFFFFFF) != VANILLA[i] || (target[i] >>> 24) != 0xFF) same = false;
 			}
-			if (same) return source;
+			if (same || (target[0] >>> 24) != 0xFF || (target[1] >>> 24) != 0xFF) return source;
 		}
 		try (InputStream in = rm.getResourceOrThrow(source).open(); NativeImage img = NativeImage.read(in)) {
 			int[] px = img.getPixelsABGR();
