@@ -60,9 +60,14 @@ public final class NeuTooltipEvents {
 			}
 			var neu = NotEnoughUpdates.INSTANCE;
 			if (neu == null || neu.manager == null || neu.config == null) return;
-			if (!neu.config.tooltipTweaks.showPriceInfoInvItem) return;
 			String internalName = neu.manager.getInternalNameForItem(stack);
 			if (internalName == null) return;
+			var reforge = ReforgeStoneStats.linesFor(lines.stream().map(Component::getString).toList(), internalName);
+			if (reforge != null) {
+				int at = reforge.index();
+				for (String line : reforge.lines()) lines.add(at++, Utils.legacy(line));
+			}
+			if (!neu.config.tooltipTweaks.showPriceInfoInvItem) return;
 
 			List<String> text = new ArrayList<>(lines.size() + 4);
 			for (Component c : lines) text.add(c.getString());

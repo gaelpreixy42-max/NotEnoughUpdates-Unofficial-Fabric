@@ -2009,6 +2009,8 @@ public class NEUOverlay extends Gui {
 
 			String internalname = json.get("internalname").getAsString();
 			// Ici la liste d'objets construit son propre texte (pas d'evenement d'infobulle) : on ajoute toujours les prix.
+			var reforge = org.neu.unofficial.ReforgeStoneStats.linesFor(text, internalname);
+			if (reforge != null) text.addAll(reforge.index(), reforge.lines());
 			ItemPriceInformation.addToTooltip(text, internalname, manager.jsonToStack(json, false, true));
 
 			boolean hasClick = (json.has("clickcommand") && !json.get("clickcommand").getAsString().isEmpty())

@@ -48,11 +48,27 @@ public final class Keyboard {
 
 	public static boolean getEventKeyState() { return eventState; }
 
+	/** Etat reel d'une touche ; la signature d'InputConstants.isKeyDown differe entre 26.2 et 26.3. */
+	private static boolean physicallyDown(int key) {
+		try {
+			for (var m : com.mojang.blaze3d.platform.InputConstants.class.getMethods()) {
+				if (!m.getName().equals("isKeyDown")) continue;
+				int nat = InputCompat.toNativeKey(key);
+				Object r = m.getParameterCount() == 1 ? m.invoke(null, nat)
+					: m.invoke(null, net.minecraft.client.Minecraft.getInstance().getWindow(), nat);
+				return (Boolean) r;
+			}
+		} catch (ReflectiveOperationException ignored) {
+		}
+		return DOWN.contains(key);
+	}
+
 	public static boolean isKeyDown(int key) {
 		// Maj et Ctrl : etat reel du clavier (le suivi par evenements ratait des appuis ou restait bloque).
 		var mc = net.minecraft.client.Minecraft.getInstance();
 		if (key == KEY_LSHIFT || key == KEY_RSHIFT) return mc.hasShiftDown();
 		if (key == KEY_LCONTROL || key == KEY_RCONTROL) return mc.hasControlDown();
+		if (key == KEY_LEFT || key == KEY_RIGHT) return physicallyDown(key);
 		return DOWN.contains(key);
 	}
 
