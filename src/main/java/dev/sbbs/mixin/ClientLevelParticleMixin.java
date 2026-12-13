@@ -19,6 +19,7 @@ public abstract class ClientLevelParticleMixin {
 	private void neu$fishingParticle(ParticleOptions options, boolean force, boolean decorative,
 		double x, double y, double z, double xd, double yd, double zd, CallbackInfo ci) {
 		if (FishingHelper.getInstance().onSpawnParticle(options, x, y, z, xd, yd, zd)) ci.cancel();
+		io.github.moulberry.notenoughupdates.miscfeatures.WorldHighlighters.onParticle(options, x, y, z);
 		io.github.moulberry.notenoughupdates.miscfeatures.CrystalWishingCompassSolver.getInstance().onSpawnParticle(options, x, y, z);
 	}
 }

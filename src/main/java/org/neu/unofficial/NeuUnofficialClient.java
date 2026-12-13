@@ -117,6 +117,8 @@ public class NeuUnofficialClient implements ClientModInitializer {
 			io.github.moulberry.notenoughupdates.miscfeatures.MiningStuff.tick();
 			io.github.moulberry.notenoughupdates.miscfeatures.CrystalMetalDetectorSolver.tick();
 			io.github.moulberry.notenoughupdates.miscfeatures.CrystalOverlay.tick();
+			io.github.moulberry.notenoughupdates.miscfeatures.WorldHighlighters.tick();
+			io.github.moulberry.notenoughupdates.miscfeatures.HotmDesires.tick();
 			io.github.moulberry.notenoughupdates.miscfeatures.CrystalWishingCompassSolver.getInstance().tick();
 			NotEnoughUpdates.INSTANCE.navigation.tick();
 			if (mc.player != null && mc.level != null) io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance().tick();
@@ -344,6 +346,7 @@ public class NeuUnofficialClient implements ClientModInitializer {
 		io.github.moulberry.notenoughupdates.miscfeatures.MiningStuff.register();
 		io.github.moulberry.notenoughupdates.miscfeatures.CrystalMetalDetectorSolver.register();
 		io.github.moulberry.notenoughupdates.miscfeatures.CrystalOverlay.register();
+		io.github.moulberry.notenoughupdates.miscfeatures.WorldHighlighters.register();
 		io.github.moulberry.notenoughupdates.miscfeatures.DungeonBlockOverlay.register();
 		io.github.moulberry.notenoughupdates.miscfeatures.CustomItemEffects.register();
 		io.github.moulberry.notenoughupdates.miscfeatures.CrystalWishingCompassSolver.register();

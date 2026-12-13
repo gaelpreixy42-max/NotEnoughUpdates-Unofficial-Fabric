@@ -33,5 +33,11 @@ public abstract class BlockUpdateMixin {
 	@Inject(method = "handleBlockUpdate", at = @At("HEAD"), require = 0)
 	private void neu$blockUpdate(ClientboundBlockUpdatePacket packet, CallbackInfo ci) {
 		MiningStuff.onBlockChange(packet.getPos(), packet.getBlockState());
+		io.github.moulberry.notenoughupdates.miscfeatures.WorldHighlighters.onBlockChange(packet.getPos(), packet.getBlockState());
+	}
+
+	@Inject(method = "handleChunkBlocksUpdate", at = @At("HEAD"), require = 0)
+	private void neu$sectionUpdate(net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket packet, CallbackInfo ci) {
+		packet.runUpdates(io.github.moulberry.notenoughupdates.miscfeatures.WorldHighlighters::onBlockChange);
 	}
 }

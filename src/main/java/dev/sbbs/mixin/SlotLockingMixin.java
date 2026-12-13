@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class SlotLockingMixin {
 	@Inject(method = "handleContainerInput", at = @At("HEAD"), cancellable = true)
 	private void neu$slotLockClick(int containerId, int slotNum, int buttonNum, ContainerInput input, Player player, CallbackInfo ci) {
+		io.github.moulberry.notenoughupdates.miscfeatures.HotmDesires.onContainerInput(containerId, slotNum);
 		if (SlotLocking.getInstance().onContainerInput(containerId, slotNum, buttonNum, input)) ci.cancel();
 		else if (io.github.moulberry.notenoughupdates.miscfeatures.AbiphoneFavourites.onContainerInput(containerId, slotNum, buttonNum, input)) ci.cancel();
 		else if (io.github.moulberry.notenoughupdates.miscfeatures.AbiphoneContactHelper.onContainerInput(containerId, slotNum)) ci.cancel();
