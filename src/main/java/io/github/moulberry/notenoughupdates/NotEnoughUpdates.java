@@ -115,7 +115,17 @@ public class NotEnoughUpdates {
 		mc.execute(() -> mc.setScreenAndShow(screen));
 	}
 
-	public void sendChatMessage(String message) {
+/**
+ * Envoie une commande au serveur sans repasser par les commandes client : une commande NEU qui se transmet
+ * au serveur sous son propre nom (/ah, /recipe...) se rappellerait sinon en boucle.
+ */
+public void sendToServer(String command) {
+	var player = net.minecraft.client.Minecraft.getInstance().player;
+	if (player != null) player.connection.send(
+		new net.minecraft.network.protocol.game.ServerboundChatCommandPacket(command));
+}
+
+public void sendChatMessage(String message) {
 		var mc = net.minecraft.client.Minecraft.getInstance();
 		if (mc.player == null) return;
 		if (message.startsWith("/")) mc.player.connection.sendCommand(message.substring(1));

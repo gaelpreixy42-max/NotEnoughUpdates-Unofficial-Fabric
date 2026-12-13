@@ -37,6 +37,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Rod line colours, trophy fish exchange overlay and tooltip (not checked in game)
 - `/recipe` and `/neurename` keybinds, Hyperion particle hiding, missing repo warning toggle, hearts bounce, GUI click sounds, old SkyBlock menu, essence star costs, Kat pet level, pet tooltip hiding (not checked in game)
 - Mithril, titanium and gemstone mining sounds (not checked in game)
+- Tooltip scale setting; `/join`, `/neuzeesphere`, `/neuhelp`, `/neulinks`, `/neufeatures`, `/neufolder`, `/neuenablestorage` and the repository reload commands (not checked in game)
 - Booster Cookie warning in chat (not checked in game)
 - Cooldowns on items: pickaxe ability, Bonzo and Spirit masks, Sprayonator, grappling hook (not checked in game)
 - Scythe cutting area preview (not checked in game)
@@ -56,9 +57,8 @@ pronouns in the profile viewer, Prismapump water overlay.
 
 ### Settings with no effect yet
 The options screen shows these settings, but changing them does nothing for now:
-- World and mining: Wishing Compass Skytils waypoint options (they need another mod)
-- Misc: repository editing
 - Left out on purpose: Wither Cloak transparency and incompatible enchants (they did nothing in the original either), RAM and OldAnimations warnings and text field tweaks (only made sense on 1.8.9)
+- Dropped: profile viewer and `/peek`, repository editing, Wishing Compass Skytils waypoint options, NEU capes and pronouns, dynamic lights editor, the Custom tooltips switch (tooltips are already drawn by the game), developer commands (including `/neustats`)
 - Also left out: Dwarven Mines and Crystal Hollows textures, skull and NPC retexturing and Steve skull fix (hooks for 1.8 OptiFine resource packs; NEU ships no textures of its own for them)
 
 ## SkyBlock Better Safari (SBBS, built in; MIT)

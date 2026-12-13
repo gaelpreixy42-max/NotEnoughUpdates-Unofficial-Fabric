@@ -192,20 +192,20 @@ public class NeuUnofficialClient implements ClientModInitializer {
 					})
 					.then(ClientCommands.argument("search", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
 						.executes(c -> {
-							neu.sendChatMessage("/" + cmd[1] + " " + com.mojang.brigadier.arguments.StringArgumentType.getString(c, "search"));
+							neu.sendToServer(cmd[1] + " " + com.mojang.brigadier.arguments.StringArgumentType.getString(c, "search"));
 							return 1;
 						})));
 			}
 			dispatcher.register(ClientCommands.literal("ah")
 				.executes(c -> {
-					neu.sendChatMessage("/ah");
+					neu.sendToServer("ah");
 					return 1;
 				})
 				.then(ClientCommands.argument("search", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
 					.executes(c -> {
 						String search = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "search");
-						if (neu.config.ahTweaks.convertSearchCommand && search.split(" ").length > 1) neu.sendChatMessage("/ahs " + search);
-						else neu.sendChatMessage("/ah " + search);
+						if (neu.config.ahTweaks.convertSearchCommand && search.split(" ").length > 1) neu.sendToServer("ahs " + search);
+						else neu.sendToServer("ah " + search);
 						return 1;
 					})));
 		});
@@ -354,6 +354,7 @@ public class NeuUnofficialClient implements ClientModInitializer {
 		io.github.moulberry.notenoughupdates.miscgui.Navigation.register();
 		io.github.moulberry.notenoughupdates.miscfeatures.GlaciteTunnelWaypoints.register();
 		NeuTooltipEvents.register();
+		NeuExtraCommands.register();
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((h, s, mc) ->
 			io.github.moulberry.notenoughupdates.util.SBInfo.getInstance().onWorldLoad());
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, mc) ->
