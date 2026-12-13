@@ -36,6 +36,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Glowing mushroom, Ender Node, frozen treasure and Crystal Hollows chest highlights, mineshaft exit waypoint, powder TODOs (not checked in game)
 - Rod line colours, trophy fish exchange overlay and tooltip (not checked in game)
 - `/recipe` and `/neurename` keybinds, Hyperion particle hiding, missing repo warning toggle, hearts bounce, GUI click sounds, old SkyBlock menu, essence star costs, Kat pet level, pet tooltip hiding (not checked in game)
+- Mithril, titanium and gemstone mining sounds (not checked in game)
 - Booster Cookie warning in chat (not checked in game)
 - Cooldowns on items: pickaxe ability, Bonzo and Spirit masks, Sprayonator, grappling hook (not checked in game)
 - Scythe cutting area preview (not checked in game)
@@ -56,9 +57,9 @@ pronouns in the profile viewer, Prismapump water overlay.
 ### Settings with no effect yet
 The options screen shows these settings, but changing them does nothing for now:
 - World and mining: Wishing Compass Skytils waypoint options (they need another mod)
-- Textures and sounds: Dwarven Mines and Crystal Hollows textures, gemstone and mithril sounds, skull and NPC retexturing
 - Misc: repository editing
 - Left out on purpose: Wither Cloak transparency and incompatible enchants (they did nothing in the original either), RAM and OldAnimations warnings and text field tweaks (only made sense on 1.8.9)
+- Also left out: Dwarven Mines and Crystal Hollows textures, skull and NPC retexturing and Steve skull fix (hooks for 1.8 OptiFine resource packs; NEU ships no textures of its own for them)
 
 ## SkyBlock Better Safari (SBBS, built in; MIT)
 SBBS is a fork of Critter Mod (MrCloudy2, MIT).
