@@ -60,6 +60,7 @@ public final class NeuTooltipEvents {
 				e.printStackTrace();
 			}
 			try {
+				io.github.moulberry.notenoughupdates.miscfeatures.DungeonChestProfit.onTooltip(stack, lines);
 				io.github.moulberry.notenoughupdates.miscfeatures.GardenNpcPrices.onTooltip(stack, lines);
 				io.github.moulberry.notenoughupdates.miscfeatures.PowerStoneStatsDisplay.onTooltip(stack, lines);
 				io.github.moulberry.notenoughupdates.miscfeatures.AbiphoneFavourites.onTooltip(stack, lines);

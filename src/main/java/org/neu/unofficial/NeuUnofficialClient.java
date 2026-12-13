@@ -344,6 +344,7 @@ public class NeuUnofficialClient implements ClientModInitializer {
 		io.github.moulberry.notenoughupdates.miscfeatures.MiningStuff.register();
 		io.github.moulberry.notenoughupdates.miscfeatures.CrystalMetalDetectorSolver.register();
 		io.github.moulberry.notenoughupdates.miscfeatures.CrystalOverlay.register();
+		io.github.moulberry.notenoughupdates.miscfeatures.DungeonBlockOverlay.register();
 		io.github.moulberry.notenoughupdates.miscfeatures.CustomItemEffects.register();
 		io.github.moulberry.notenoughupdates.miscfeatures.CrystalWishingCompassSolver.register();
 		io.github.moulberry.notenoughupdates.miscgui.Navigation.register();

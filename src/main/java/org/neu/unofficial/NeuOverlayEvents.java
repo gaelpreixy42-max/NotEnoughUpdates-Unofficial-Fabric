@@ -95,6 +95,7 @@ public final class NeuOverlayEvents {
 				io.github.moulberry.notenoughupdates.miscfeatures.AuctionSortModeWarning.render(container, g);
 				io.github.moulberry.notenoughupdates.miscfeatures.AuctionProfit.render(container, g);
 				io.github.moulberry.notenoughupdates.miscfeatures.DungeonNpcProfitOverlay.render(container, g, mx, my);
+				io.github.moulberry.notenoughupdates.miscfeatures.DungeonChestProfit.render(container, g);
 				io.github.moulberry.notenoughupdates.miscfeatures.AbiphoneFavourites.render(container, g);
 				io.github.moulberry.notenoughupdates.miscgui.minionhelper.MinionHelperOverlay.render(container, g);
 			};
