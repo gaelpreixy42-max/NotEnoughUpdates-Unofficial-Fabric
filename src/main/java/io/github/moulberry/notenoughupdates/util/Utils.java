@@ -360,6 +360,8 @@ public class Utils {
 	}
 
 	public static void playPressSound() {
+		var neu = io.github.moulberry.notenoughupdates.NotEnoughUpdates.INSTANCE;
+		if (neu != null && neu.config != null && !neu.config.misc.guiButtonClicks) return;
 		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
 	}
 
@@ -514,8 +516,14 @@ public class Utils {
 	public static void showOutdatedRepoNotification(String missingFile, Throwable exception) {
 		if (System.currentTimeMillis() - lastOutdatedRepoMessage < 10000) return;
 		lastOutdatedRepoMessage = System.currentTimeMillis();
-		addChatMessage("\u00a7c[NEU] Donnees du repo manquantes ou obsoletes : " + missingFile +
-			". Essayez /neuresetrepo puis relancez le jeu.");
+		var neu = io.github.moulberry.notenoughupdates.NotEnoughUpdates.INSTANCE;
+		if (neu != null && neu.config != null && !neu.config.notifications.outdatedRepo) {
+			System.err.println("[NEU] Repo issue: " + missingFile);
+			if (exception != null) exception.printStackTrace();
+			return;
+		}
+		addChatMessage("\u00a7c[NEU] Repo data is missing or out of date: " + missingFile +
+			". Try /neuresetrepo, then restart your game.");
 		if (exception != null) exception.printStackTrace();
 	}
 

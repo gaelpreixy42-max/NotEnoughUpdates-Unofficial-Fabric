@@ -1114,7 +1114,25 @@ public class NEUOverlay extends Gui {
 							itemPaneOpen = true;
 							updateSearch();
 						}
-						else if (keyPressed == NotEnoughUpdates.INSTANCE.config.ahGraph.graphKey &&
+else if (keyPressed != 0 && keyPressed == NotEnoughUpdates.INSTANCE.config.misc.openSkyBlockRecipeKeybind &&
+	!item.has("vanilla") && manager.getAvailableRecipesFor(internalname.get()).stream()
+	.anyMatch(recipe -> recipe instanceof io.github.moulberry.notenoughupdates.recipes.CraftingRecipe)) {
+	NotEnoughUpdates.INSTANCE.sendChatMessage("/recipe " + Utils.cleanColour(
+		item.get("displayname").getAsString().replace("[Lvl {LVL}]", "")).trim());
+	return true;
+}
+else if (keyPressed != 0 && keyPressed == NotEnoughUpdates.INSTANCE.config.misc.neuCustomizeKeybind &&
+	itemstack.get() != null) {
+	String uuid = NEUManager.getUUIDForItem(itemstack.get());
+	if (uuid != null) {
+		NotEnoughUpdates.INSTANCE.openGui(
+			new io.github.moulberry.notenoughupdates.miscgui.itemcustomization.GuiItemCustomize(itemstack.get(), uuid));
+	} else {
+		Utils.addChatMessage("\u00a7cThis item does not have an UUID, so it cannot be customized.");
+	}
+	return true;
+}
+else if (keyPressed == NotEnoughUpdates.INSTANCE.config.ahGraph.graphKey &&
 							NotEnoughUpdates.INSTANCE.config.ahGraph.graphEnabled) {
 							NotEnoughUpdates.INSTANCE.openGui(new io.github.moulberry.notenoughupdates.miscgui.pricegraph.GuiPriceGraph(internalname.get()));
 							return true;

@@ -265,9 +265,11 @@ public class EquipmentOverlay {
 		Utils.drawItemStack(petStack, overlayLeft + 8, overlayTop + 8, true);
 		if (Utils.isWithinRect(mouseX, mouseY, overlayLeft + 8, overlayTop + 8, 16, 16)) {
 			drawHoverOverlay(overlayLeft + 8, overlayTop + 8);
-			List<String> tooltipToDisplay = SearchOverlayScreen.tooltipOf(petStack);
-			Utils.graphics().nextStratum();
-			Utils.drawHoveringText(tooltipToDisplay, mouseX - calculateTooltipXOffset(tooltipToDisplay), mouseY);
+			if (!NotEnoughUpdates.INSTANCE.config.petOverlay.hidePetTooltip) {
+				List<String> tooltipToDisplay = SearchOverlayScreen.tooltipOf(petStack);
+				Utils.graphics().nextStratum();
+				Utils.drawHoveringText(tooltipToDisplay, mouseX - calculateTooltipXOffset(tooltipToDisplay), mouseY);
+			}
 		}
 	}
 

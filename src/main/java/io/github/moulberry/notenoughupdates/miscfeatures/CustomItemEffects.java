@@ -119,7 +119,17 @@ public class CustomItemEffects {
 		return currentSens;
 	}
 
-	private static boolean hasShadowWarp(ItemStack held) {
+private long lastImplosion = 0;
+
+/** « Disable Hyperion Particles » : les explosions juste apres un Wither Impact. */
+public boolean hideParticle(net.minecraft.core.particles.ParticleOptions options) {
+	var neu = NotEnoughUpdates.INSTANCE;
+	return neu != null && neu.config != null && neu.config.itemOverlays.disableHyperionParticles &&
+		options.getType() == net.minecraft.core.particles.ParticleTypes.EXPLOSION &&
+		System.currentTimeMillis() - lastImplosion < 500;
+}
+
+private static boolean hasShadowWarp(ItemStack held) {
 		var extra = io.github.moulberry.notenoughupdates.util.ItemUtils.extraAttributes(held);
 		return extra != null && extra.getListOrEmpty("ability_scroll").toString().contains("SHADOW_WARP_SCROLL");
 	}
@@ -127,9 +137,16 @@ public class CustomItemEffects {
 	private void onUse(ItemStack held) {
 		var mc = Minecraft.getInstance();
 		var neu = NotEnoughUpdates.INSTANCE;
-		if (mc.player == null || neu.config == null || !mc.options.getCameraType().isFirstPerson()) return;
+		if (mc.player == null || neu.config == null) return;
 		String internal = neu.manager.getInternalNameForItem(held);
 		if (internal == null) return;
+		if (WITHER_BLADES.contains(internal)) {
+			var extra = io.github.moulberry.notenoughupdates.util.ItemUtils.extraAttributes(held);
+			if (extra != null && extra.getListOrEmpty("ability_scroll").toString().contains("IMPLOSION_SCROLL")) {
+				lastImplosion = System.currentTimeMillis();
+			}
+		}
+		if (!mc.options.getCameraType().isFirstPerson()) return;
 		if (usingEtherwarp) lastEtherwarpUse = System.currentTimeMillis();
 		var cfg = neu.config.itemOverlays;
 		boolean aote = cfg.enableSmoothAOTE && AOTE.contains(internal);

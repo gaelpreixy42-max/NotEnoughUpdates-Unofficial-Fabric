@@ -118,6 +118,7 @@ public class NeuUnofficialClient implements ClientModInitializer {
 			io.github.moulberry.notenoughupdates.miscfeatures.CrystalMetalDetectorSolver.tick();
 			io.github.moulberry.notenoughupdates.miscfeatures.CrystalOverlay.tick();
 			io.github.moulberry.notenoughupdates.miscfeatures.WorldHighlighters.tick();
+			io.github.moulberry.notenoughupdates.miscfeatures.OldSkyBlockMenu.tick();
 			io.github.moulberry.notenoughupdates.miscfeatures.HotmDesires.tick();
 			io.github.moulberry.notenoughupdates.miscfeatures.CrystalWishingCompassSolver.getInstance().tick();
 			NotEnoughUpdates.INSTANCE.navigation.tick();

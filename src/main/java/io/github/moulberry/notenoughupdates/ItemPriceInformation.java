@@ -70,7 +70,53 @@ public class ItemPriceInformation {
 		addToTooltip(tooltip, internalName, stack, true);
 	}
 
-	public static void init(File saveLocation, Gson neuGson) {
+/** Cout en essence de la prochaine etoile de donjon (ou de la « dungeonisation »). */
+private static void addEssenceCost(List<String> tooltip, String internalname, ItemStack stack) {
+	var costs = io.github.moulberry.notenoughupdates.util.Constants.ESSENCECOSTS;
+	if (costs == null || !costs.has(internalname) || stack == null) return;
+	var itemCosts = costs.get(internalname).getAsJsonObject();
+	String essence = itemCosts.get("type").getAsString();
+
+	var extra = io.github.moulberry.notenoughupdates.util.ItemUtils.extraAttributes(stack);
+	int stars = extra == null ? -1 : extra.getIntOr("upgrade_level", extra.getIntOr("dungeon_item_level", -1));
+	if (stars == -1) {
+		int dungeonize = itemCosts.has("dungeonize") ? itemCosts.get("dungeonize").getAsInt() : 0;
+		if (dungeonize > 0) tooltip.add("\u00a7e\u00a7lDungeonize Cost: \u00a76\u00a7l" + dungeonize + " " + essence);
+		return;
+	}
+
+	String next = "" + (stars + 1);
+	if (!itemCosts.has(next)) return;
+	tooltip.add("\u00a7e\u00a7lUpgrade to " + io.github.moulberry.notenoughupdates.util.Utils.getStarsString(stars + 1) +
+		"\u00a7e\u00a7l: \u00a76\u00a7l" + itemCosts.get(next).getAsInt() + " " + essence);
+	if (!itemCosts.has("items") || !itemCosts.get("items").getAsJsonObject().has(next)) return;
+	if (!NotEnoughUpdates.INSTANCE.config.tooltipTweaks.alwaysShowRequiredItems &&
+		!net.minecraft.client.Minecraft.getInstance().hasControlDown()) {
+		tooltip.add("\u00a78[CTRL to show required items]");
+		return;
+	}
+	tooltip.add("\u00a7e\u00a7lRequired Items:");
+	for (var element : itemCosts.get("items").getAsJsonObject().get(next).getAsJsonArray()) {
+		String item = element.getAsString();
+		int colon = item.indexOf(':');
+		if (item.contains("\u00a7") || colon < 0) {
+			tooltip.add("  - " + item);
+			continue;
+		}
+		String id = item.substring(0, colon);
+		String amount = item.substring(colon + 1);
+		if (id.equals("SKYBLOCK_COIN")) {
+			tooltip.add("  - \u00a76" + amount + " Coins");
+			continue;
+		}
+		var json = NotEnoughUpdates.INSTANCE.manager.getItemInformation().get(id);
+		if (json != null && json.has("displayname")) {
+			tooltip.add("  - " + json.get("displayname").getAsString() + "\u00a78 x" + amount);
+		}
+	}
+}
+
+public static void init(File saveLocation, Gson neuGson) {
 		file = saveLocation;
 		gson = neuGson;
 		if (file.exists()) {
@@ -383,7 +429,7 @@ public class ItemPriceInformation {
 						}
 						break;
 					case 5:
-						// TODO(essence) : couts d'upgrade en essence (Utils.getNumberOfStars / getStarsString) non portes
+						addEssenceCost(tooltip, internalname, stack);
 						break;
 				}
 			}
