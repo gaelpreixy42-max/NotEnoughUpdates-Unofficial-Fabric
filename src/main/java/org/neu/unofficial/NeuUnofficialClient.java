@@ -78,6 +78,7 @@ public class NeuUnofficialClient implements ClientModInitializer {
 				io.github.moulberry.notenoughupdates.overlays.FuelBar.INSTANCE.render();
 				io.github.moulberry.notenoughupdates.util.Utils.pushGuiScale(0);
 				io.github.moulberry.notenoughupdates.util.Utils.beginFrame(graphics);
+				io.github.moulberry.notenoughupdates.miscgui.InventoryStorageSelector.getInstance().render();
 				io.github.moulberry.notenoughupdates.miscgui.CalendarOverlay.getInstance().renderHud();
 				io.github.moulberry.notenoughupdates.dungeons.DungeonWin.render(net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
 				io.github.moulberry.notenoughupdates.miscfeatures.MiningStuff.renderHud(graphics);
@@ -101,6 +102,7 @@ public class NeuUnofficialClient implements ClientModInitializer {
 		});
 
 		io.github.moulberry.notenoughupdates.miscfeatures.ItemCooldowns.init();
+		io.github.moulberry.notenoughupdates.miscgui.InventoryStorageSelector.init();
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			NotEnoughUpdates.INSTANCE.autoSaveTick();

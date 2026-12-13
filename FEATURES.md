@@ -30,6 +30,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Etherwarp zoom (not checked in game)
 - Dwarven Mines emissary waypoints, hiding the far-away name tags they replace (not checked in game)
 - "Edit Gui Scale": overlay size, also shown in the position editor (not checked in game)
+- Inventory backpacks (10th hotbar slot): peeking, mouse wheel, hotkey and arrow keys (not checked in game)
 - Booster Cookie warning in chat (not checked in game)
 - Cooldowns on items: pickaxe ability, Bonzo and Spirit masks, Sprayonator, grappling hook (not checked in game)
 - Scythe cutting area preview (not checked in game)
@@ -49,7 +50,6 @@ pronouns in the profile viewer, Prismapump water overlay.
 
 ### Settings with no effect yet
 The options screen shows these settings, but changing them does nothing for now:
-- Storage overlay: inventory backpacks, backpack peeking, scrolling, hotkeys and arrow keys
 - Dungeons: block overlay and its colours, chest profit display options
 - World and mining: glowing mushroom, Ender Node, frozen treasure and Crystal Hollows chest highlights, mineshaft exit waypoint, powder reminders, Wishing Compass waypoint options
 - Fishing: rod line colours, trophy reward overlay and tooltips

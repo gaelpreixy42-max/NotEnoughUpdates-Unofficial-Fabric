@@ -49,7 +49,7 @@ public final class Keyboard {
 	public static boolean getEventKeyState() { return eventState; }
 
 	/** Etat reel d'une touche ; la signature d'InputConstants.isKeyDown differe entre 26.2 et 26.3. */
-	private static boolean physicallyDown(int key) {
+	public static boolean physicallyDown(int key) {
 		try {
 			for (var m : com.mojang.blaze3d.platform.InputConstants.class.getMethods()) {
 				if (!m.getName().equals("isKeyDown")) continue;
