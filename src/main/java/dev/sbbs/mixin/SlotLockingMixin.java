@@ -26,6 +26,7 @@ public abstract class SlotLockingMixin {
 		else if (io.github.moulberry.notenoughupdates.miscfeatures.AbiphoneFavourites.onContainerInput(containerId, slotNum, buttonNum, input)) ci.cancel();
 		else if (io.github.moulberry.notenoughupdates.miscfeatures.AbiphoneContactHelper.onContainerInput(containerId, slotNum)) ci.cancel();
 		else if (io.github.moulberry.notenoughupdates.miscfeatures.AuctionBINWarning.onContainerInput(containerId, slotNum)) ci.cancel();
+		else if (io.github.moulberry.notenoughupdates.miscfeatures.BazaarPriceWarning.onContainerInput(containerId, slotNum)) ci.cancel();
 		else if (io.github.moulberry.notenoughupdates.miscfeatures.PresetWarning.onContainerInput(containerId, slotNum, buttonNum, input)) ci.cancel();
 		else if (io.github.moulberry.notenoughupdates.miscfeatures.EnchantingSolvers.onContainerInput((MultiPlayerGameMode) (Object) this, containerId, slotNum, buttonNum, input, player)) ci.cancel();
 	}

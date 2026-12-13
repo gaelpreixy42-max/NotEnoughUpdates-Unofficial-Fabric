@@ -102,6 +102,7 @@ public final class NeuOverlayEvents {
 			ScreenEvents.afterExtract(screen).register((s, g, mx, my, dt) -> {
 				io.github.moulberry.notenoughupdates.miscfeatures.PresetWarning.render(g);
 				io.github.moulberry.notenoughupdates.miscfeatures.AuctionBINWarning.render(g, mx, my);
+				io.github.moulberry.notenoughupdates.miscfeatures.BazaarPriceWarning.render(g, mx, my);
 				io.github.moulberry.notenoughupdates.miscfeatures.tablisttutorial.TablistTutorial.render(container, g);
 			});
 			ScreenEvents.AfterExtract menus = (s, g, mx, my, dt) -> {
@@ -178,6 +179,7 @@ public final class NeuOverlayEvents {
 			ScreenMouseEvents.allowMouseClick(screen).register((s, e) -> {
 				if (io.github.moulberry.notenoughupdates.miscfeatures.PresetWarning.mouseClick(e.x(), e.y())) return false;
 				if (io.github.moulberry.notenoughupdates.miscfeatures.AuctionBINWarning.mouseClick(e.x(), e.y())) return false;
+				if (io.github.moulberry.notenoughupdates.miscfeatures.BazaarPriceWarning.mouseClick(e.x(), e.y())) return false;
 				if (tradeActive(container)) {
 					io.github.moulberry.notenoughupdates.miscgui.TradeWindow.click(container, (int) e.x(), (int) e.y(), io.github.moulberry.notenoughupdates.compat.InputCompat.button(e));
 					return false;
@@ -291,6 +293,8 @@ public final class NeuOverlayEvents {
 			ScreenKeyboardEvents.allowKeyPress(screen).register((s, e) -> {
 				if (io.github.moulberry.notenoughupdates.miscfeatures.PresetWarning.key(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e))) return false;
 				if (io.github.moulberry.notenoughupdates.miscfeatures.AuctionBINWarning.key(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e))) return false;
+				if (io.github.moulberry.notenoughupdates.miscfeatures.BazaarPriceWarning.key(io.github.moulberry.notenoughupdates.compat.InputCompat.key(e))) return false;
+				if (io.github.moulberry.notenoughupdates.miscfeatures.BazaarAHCtrlF.key(container, io.github.moulberry.notenoughupdates.compat.InputCompat.key(e))) return false;
 				if (tradeActive(container)) {
 					var mouse = Minecraft.getInstance().mouseHandler;
 					var window = Minecraft.getInstance().getWindow();

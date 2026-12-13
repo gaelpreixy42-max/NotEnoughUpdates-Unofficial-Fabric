@@ -31,6 +31,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Dwarven Mines emissary waypoints, hiding the far-away name tags they replace (not checked in game)
 - "Edit Gui Scale": overlay size, also shown in the position editor (not checked in game)
 - Inventory backpacks (10th hotbar slot): peeking, mouse wheel, hotkey and arrow keys (not checked in game)
+- Ctrl+F search in the Auction House and Bazaar, Bazaar overpay warning (not checked in game)
 - Booster Cookie warning in chat (not checked in game)
 - Cooldowns on items: pickaxe ability, Bonzo and Spirit masks, Sprayonator, grappling hook (not checked in game)
 - Scythe cutting area preview (not checked in game)
@@ -56,7 +57,7 @@ The options screen shows these settings, but changing them does nothing for now:
 - Item overlays: Hyperion particle hiding, Wither Cloak transparency
 - Notifications: missing repository, RAM and OldAnimations warnings
 - Textures and sounds: Dwarven Mines and Crystal Hollows textures, gemstone and mithril sounds, skull and NPC retexturing
-- Misc: CTRL+F search (Auction House and Bazaar), Bazaar overpay warning, incompatible enchants, `/recipe` and `/neurename` keybinds, pet and dungeon tooltip options, old SkyBlock menu, GUI click sounds, text field tweaks, heart bounce, repository editing
+- Misc: incompatible enchants, `/recipe` and `/neurename` keybinds, pet and dungeon tooltip options, old SkyBlock menu, GUI click sounds, text field tweaks, heart bounce, repository editing
 
 ## SkyBlock Better Safari (SBBS, built in; MIT)
 SBBS is a fork of Critter Mod (MrCloudy2, MIT).
