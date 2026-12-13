@@ -34,6 +34,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - Ctrl+F search in the Auction House and Bazaar, Bazaar overpay warning (not checked in game)
 - Dungeon block overlay (coloured boxes instead of recoloured textures) and reward chest profit (not checked in game)
 - Glowing mushroom, Ender Node, frozen treasure and Crystal Hollows chest highlights, mineshaft exit waypoint, powder TODOs (not checked in game)
+- Rod line colours, trophy fish exchange overlay and tooltip (not checked in game)
 - Booster Cookie warning in chat (not checked in game)
 - Cooldowns on items: pickaxe ability, Bonzo and Spirit masks, Sprayonator, grappling hook (not checked in game)
 - Scythe cutting area preview (not checked in game)
@@ -54,7 +55,6 @@ pronouns in the profile viewer, Prismapump water overlay.
 ### Settings with no effect yet
 The options screen shows these settings, but changing them does nothing for now:
 - World and mining: Wishing Compass Skytils waypoint options (they need another mod)
-- Fishing: rod line colours, trophy reward overlay and tooltips
 - Item overlays: Hyperion particle hiding, Wither Cloak transparency
 - Notifications: missing repository, RAM and OldAnimations warnings
 - Textures and sounds: Dwarven Mines and Crystal Hollows textures, gemstone and mithril sounds, skull and NPC retexturing
