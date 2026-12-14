@@ -94,7 +94,7 @@ public final class NeuItemStacks {
 		if (base == Items.PLAYER_HEAD) applySkin(stack, item.nbtTag());
 		applyDyeColor(stack, item.nbtTag());
 		stack.set(DataComponents.CUSTOM_NAME, LegacyText.toComponent(item.displayName()));
-		Identifier packModel = ResourcePackItemModels.modelFor(item.internalName());
+		Identifier packModel = ResourcePackItemModels.modelFor(item.internalName(), item.nbtTag());
 		if (packModel != null) stack.set(DataComponents.ITEM_MODEL, packModel);
 		List<Component> lore = new ArrayList<>(item.lore().size());
 		for (String line : item.lore()) lore.add(LegacyText.toComponent(line));

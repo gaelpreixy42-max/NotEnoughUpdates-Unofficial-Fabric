@@ -24,7 +24,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Support des resource packs SkyBlock (pack officiel Hypixel et packs communautaires) pour les objets de la
@@ -33,6 +37,9 @@ import java.util.Map;
  */
 public final class ResourcePackItemModels {
 	private static Map<String, Identifier> index = new HashMap<>();
+	/** Toutes les definitions d'objets chargees, celles du jeu comprises. */
+	private static Set<Identifier> defined = new HashSet<>();
+	private static final Pattern NBT_MODEL = Pattern.compile("ItemModel:\"([a-z0-9_.-]+:[a-z0-9_./-]+)\"");
 	private static String fingerprint = null;
 	private static long lastCheck = 0;
 
@@ -45,7 +52,8 @@ public final class ResourcePackItemModels {
 		lastCheck = now;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc == null || mc.getResourcePackRepository() == null) return false;
-		String fp = String.join("|", mc.getResourcePackRepository().getSelectedIds());
+		String fp = mc.getResourceManager().listPacks().map(pack -> pack.packId())
+			.collect(java.util.stream.Collectors.joining("|"));
 		if (fp.equals(fingerprint)) return false;
 		boolean first = fingerprint == null;
 		fingerprint = fp;
@@ -55,6 +63,7 @@ public final class ResourcePackItemModels {
 
 	private static void rebuild(Minecraft mc) {
 		Map<String, Identifier> map = new HashMap<>();
+		Set<Identifier> all = new HashSet<>();
 		try {
 			// Ordre des packs actifs : du moins prioritaire au plus prioritaire (le dernier est au-dessus).
 			java.util.List<String> order = new java.util.ArrayList<>(mc.getResourcePackRepository().getSelectedIds());
@@ -65,9 +74,10 @@ public final class ResourcePackItemModels {
 				var stack = entry.getValue();
 				int r = stack.isEmpty() ? -1 : order.indexOf(stack.get(stack.size() - 1).sourcePackId());
 				String ns = res.getNamespace();
-				if (ns.equals("minecraft")) continue;
 				String path = res.getPath(); // items/item/combat_1/arack.json
 				String model = path.substring("items/".length(), path.length() - ".json".length());
+				all.add(Identifier.fromNamespaceAndPath(ns, model));
+				if (ns.equals("minecraft")) continue;
 				String stem = model.substring(model.lastIndexOf('/') + 1).toUpperCase();
 				Identifier modelId = Identifier.fromNamespaceAndPath(ns, model);
 				// Le pack le plus haut dans la liste des packs l'emporte ; a rang egal, le pack officiel Hypixel.
@@ -81,9 +91,24 @@ public final class ResourcePackItemModels {
 			e.printStackTrace();
 		}
 		index = map;
+		defined = all;
 	}
 
-	public static Identifier modelFor(String internalName) {
-		return internalName == null ? null : index.get(internalName.toUpperCase());
+	/**
+	 * Modele d'un objet du repo. Un pack communautaire qui porte le nom interne l'emporte ; sinon le modele
+	 * ItemModel du NBT, celui que le serveur envoie (le pack Hypixel ne le nomme pas toujours comme l'objet,
+	 * et ces objets sont du papier sans lui) ; sinon le modele du meme nom.
+	 */
+	public static Identifier modelFor(String internalName, String nbt) {
+		Identifier named = internalName == null ? null : index.get(internalName.toUpperCase());
+		if (named != null && !named.getNamespace().equals("hypixel_skyblock")) return named;
+		if (nbt != null) {
+			Matcher m = NBT_MODEL.matcher(nbt);
+			if (m.find()) {
+				Identifier sent = Identifier.tryParse(m.group(1));
+				if (sent != null && defined.contains(sent)) return sent;
+			}
+		}
+		return named;
 	}
 }
