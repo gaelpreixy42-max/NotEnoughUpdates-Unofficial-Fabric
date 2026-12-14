@@ -181,6 +181,11 @@ public class NEUOverlay extends Gui {
 
 	private boolean disabled = false;
 
+	/** Vrai quand le joueur a masque l'overlay de NEU avec son raccourci. */
+	public boolean isDisabled() {
+		return disabled;
+	}
+
 	private int lastScreenWidth;
 	private int lastScreenHeight;
 	private int lastScale;

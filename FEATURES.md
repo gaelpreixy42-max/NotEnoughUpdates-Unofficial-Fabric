@@ -38,6 +38,7 @@ recipes, keybinds, tooltips, storage overlay, SBBS integration, options menu.
 - `/recipe` and `/neurename` keybinds, Hyperion particle hiding, missing repo warning toggle, hearts bounce, GUI click sounds, old SkyBlock menu, essence star costs, Kat pet level, pet tooltip hiding (not checked in game)
 - Mithril, titanium and gemstone mining sounds (not checked in game)
 - Tooltip scale setting; `/join`, `/neuzeesphere`, `/neuhelp`, `/neulinks`, `/neufeatures`, `/neufolder`, `/neuenablestorage` and the repository reload commands (not checked in game)
+- With Roughly Enough Items installed, its item list is hidden while NEU's is shown (not checked in game)
 - Booster Cookie warning in chat (not checked in game)
 - Cooldowns on items: pickaxe ability, Bonzo and Spirit masks, Sprayonator, grappling hook (not checked in game)
 - Scythe cutting area preview (not checked in game)
