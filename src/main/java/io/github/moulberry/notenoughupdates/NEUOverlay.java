@@ -763,32 +763,28 @@ public class NEUOverlay extends Gui {
 
 		guiGroup.mouseClick(0, 0, mouseX, mouseY);
 
-		if (selectedItemGroup != null) {
-			int selectedX = Math.min(selectedItemGroupX, width - getBoxPadding() - 18 * selectedItemGroup.size());
-			if (mouseY > selectedItemGroupY + 17 && mouseY < selectedItemGroupY + 35) {
-				if (!Mouse.getEventButtonState()) {
-					Utils.pushGuiScale(-1);
-					return true; //End early if the mouse isn't pressed, but still cancel event.
-				}
-				for (int i = 0; i < selectedItemGroup.size(); i++) {
-					if (mouseX >= selectedX - 1 + 18 * i && mouseX <= selectedX + 17 + 18 * i) {
-						JsonObject item = selectedItemGroup.get(i);
-						if (item != null) {
-							if (Mouse.getEventButton() == 0) {
-								manager.showRecipe(item);
-							} else if (Mouse.getEventButton() == 1) {
-								showInfo(item);
-							} else if (Mouse.getEventButton() == manager.keybindItemSelect.getKeyCode() + 100 &&
-								NotEnoughUpdates.INSTANCE.config.toolbar.searchBar) {
-								textField.setText("id:" + item.get("internalname").getAsString());
-								updateSearch();
-								searchMode = true;
-							}
-						}
-						Utils.pushGuiScale(-1);
-						return true;
+		if (selectedItemGroup != null && isOverGroup(mouseX, mouseY, width, height)) {
+			if (!Mouse.getEventButtonState()) {
+				Utils.pushGuiScale(-1);
+				return true; //End early if the mouse isn't pressed, but still cancel event.
+			}
+			int index = groupIndexAt(mouseX, mouseY, width, height);
+			if (index >= 0) {
+				JsonObject item = selectedItemGroup.get(index);
+				if (item != null) {
+					if (Mouse.getEventButton() == 0) {
+						manager.showRecipe(item);
+					} else if (Mouse.getEventButton() == 1) {
+						showInfo(item);
+					} else if (Mouse.getEventButton() == manager.keybindItemSelect.getKeyCode() + 100 &&
+						NotEnoughUpdates.INSTANCE.config.toolbar.searchBar) {
+						textField.setText("id:" + item.get("internalname").getAsString());
+						updateSearch();
+						searchMode = true;
 					}
 				}
+				Utils.pushGuiScale(-1);
+				return true;
 			}
 		}
 
@@ -1075,15 +1071,8 @@ public class NEUOverlay extends Gui {
 					int mouseY = height - Mouse.getY() * height / Utils.displayHeight() - 1;
 
 					if (selectedItemGroup != null) {
-						int selectedX = Math.min(selectedItemGroupX, width - getBoxPadding() - 18 * selectedItemGroup.size());
-
-						if (mouseY > selectedItemGroupY + 17 && mouseY < selectedItemGroupY + 35) {
-							for (int i = 0; i < selectedItemGroup.size(); i++) {
-								if (mouseX >= selectedX - 1 + 18 * i && mouseX <= selectedX + 17 + 18 * i) {
-									internalname.set(selectedItemGroup.get(i).get("internalname").getAsString());
-								}
-							}
-						}
+						int index = groupIndexAt(mouseX, mouseY, width, height);
+						if (index >= 0) internalname.set(selectedItemGroup.get(index).get("internalname").getAsString());
 					} else {
 						iterateItemSlots(new ItemSlotConsumer() {
 							public void consume(int x, int y, int id) {
@@ -1682,6 +1671,47 @@ else if (keyPressed == NotEnoughUpdates.INSTANCE.config.ahGraph.graphKey &&
 		pendingTooltip = null;
 	}
 
+	// Groupe d'objets deplie (teintures, mobs...) : il passe a la ligne pour tenir dans la largeur du volet.
+
+	private int groupColumns(int width) {
+		int pane = width - getBoxPadding() - (int) (width * getItemPaneOffsetFactor());
+		return Math.max(1, Math.min(selectedItemGroup.size(), pane / 18));
+	}
+
+	private int groupRows(int width) {
+		int columns = groupColumns(width);
+		return (selectedItemGroup.size() + columns - 1) / columns;
+	}
+
+	private int groupLeft(int width) {
+		return Math.min(selectedItemGroupX, width - getBoxPadding() - 18 * groupColumns(width));
+	}
+
+	/** Sous l'objet survole ; au-dessus s'il n'y a pas la place en bas. */
+	private int groupTop(int width, int height) {
+		int size = 18 * groupRows(width);
+		int below = selectedItemGroupY + 17;
+		if (below + size <= height) return below;
+		return Math.max(0, selectedItemGroupY - 1 - size);
+	}
+
+	private boolean isOverGroup(int mouseX, int mouseY, int width, int height) {
+		int left = groupLeft(width);
+		int top = groupTop(width, height);
+		return mouseX >= left - 1 && mouseX <= left - 1 + 18 * groupColumns(width) &&
+			mouseY >= top && mouseY <= top + 18 * groupRows(width);
+	}
+
+	/** Position dans le groupe de l'objet sous la souris, -1 s'il n'y en a pas. */
+	private int groupIndexAt(int mouseX, int mouseY, int width, int height) {
+		if (!isOverGroup(mouseX, mouseY, width, height)) return -1;
+		int columns = groupColumns(width);
+		int column = Math.min((mouseX - groupLeft(width) + 1) / 18, columns - 1);
+		int row = Math.min((mouseY - groupTop(width, height)) / 18, groupRows(width) - 1);
+		int index = row * columns + column;
+		return index < selectedItemGroup.size() ? index : -1;
+	}
+
 	public void render(boolean hoverInv) {
 		if (disabled) {
 			return;
@@ -1914,9 +1944,7 @@ else if (keyPressed == NotEnoughUpdates.INSTANCE.config.ahGraph.graphKey &&
 			if (selectedItemGroup != null) {
 				if (mouseX < selectedItemGroupX - 1 || mouseX > selectedItemGroupX + 17 ||
 					mouseY < selectedItemGroupY - 1 || mouseY > selectedItemGroupY + 17) {
-					int selectedX = Math.min(selectedItemGroupX, width - getBoxPadding() - 18 * selectedItemGroup.size());
-					if (mouseX < selectedX - 1 || mouseX > selectedX - 1 + 18 * selectedItemGroup.size() ||
-						mouseY < selectedItemGroupY + 17 || mouseY > selectedItemGroupY + 35) {
+					if (!isOverGroup(mouseX, mouseY, width, height)) {
 						selectedItemGroup = null;
 						selectedItemMillis = -1;
 					}
@@ -1968,37 +1996,28 @@ else if (keyPressed == NotEnoughUpdates.INSTANCE.config.ahGraph.graphKey &&
 			if (selectedItemGroup != null) {
 				GL11.glTranslatef(0, 0, 10);
 
-				int selectedX = Math.min(selectedItemGroupX, width - getBoxPadding() - 18 * selectedItemGroup.size());
+				int columns = groupColumns(width);
+				int left = groupLeft(width);
+				int top = groupTop(width, height);
+				int right = left + 18 * columns;
+				int bottom = top + 18 * groupRows(width);
 
 				GlStateManager.enableDepth();
 				GlStateManager.depthFunc(GL11.GL_LESS);
-				drawRect(selectedX, selectedItemGroupY + 18,
-					selectedX - 2 + 18 * selectedItemGroup.size(), selectedItemGroupY + 34, fgCustomOpacity.getRGB()
-				);
-				drawRect(selectedX - 1, selectedItemGroupY + 17,
-					selectedX - 2 + 18 * selectedItemGroup.size(), selectedItemGroupY + 34, new Color(180, 180, 180).getRGB()
-				);
-				drawRect(selectedX, selectedItemGroupY + 18,
-					selectedX - 1 + 18 * selectedItemGroup.size(), selectedItemGroupY + 35, new Color(30, 30, 30).getRGB()
-				);
-				drawRect(selectedX - 1 + 2, selectedItemGroupY + 17 + 2,
-					selectedX - 1 + 18 * selectedItemGroup.size() + 2, selectedItemGroupY + 35 + 2, 0xa0000000
-				);
+				drawRect(left, top + 1, right - 2, bottom - 1, fgCustomOpacity.getRGB());
+				drawRect(left - 1, top, right - 2, bottom - 1, new Color(180, 180, 180).getRGB());
+				drawRect(left, top + 1, right - 1, bottom, new Color(30, 30, 30).getRGB());
+				drawRect(left + 1, top + 2, right + 1, bottom + 2, 0xa0000000);
 				GlStateManager.depthFunc(GL11.GL_LEQUAL);
 
 				GL11.glTranslatef(0, 0, 10);
 
 				tooltipToDisplay.set(null);
-				if (mouseY > selectedItemGroupY + 17 && mouseY < selectedItemGroupY + 35) {
-					for (int i = 0; i < selectedItemGroup.size(); i++) {
-						if (mouseX >= selectedX - 1 + 18 * i && mouseX <= selectedX + 17 + 18 * i) {
-							tooltipToDisplay.set(selectedItemGroup.get(i));
-						}
-					}
-				}
+				int hovered = groupIndexAt(mouseX, mouseY, width, height);
+				if (hovered >= 0) tooltipToDisplay.set(selectedItemGroup.get(hovered));
 				for (int i = 0; i < selectedItemGroup.size(); i++) {
 					JsonObject item = selectedItemGroup.get(i);
-					Utils.drawItemStack(manager.jsonToStack(item), selectedX + 18 * i, selectedItemGroupY + 18);
+					Utils.drawItemStack(manager.jsonToStack(item), left + 18 * (i % columns), top + 1 + 18 * (i / columns));
 				}
 
 				GL11.glTranslatef(0, 0, -20);
